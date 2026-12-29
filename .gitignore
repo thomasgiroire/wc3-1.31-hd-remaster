@@ -48,6 +48,12 @@ key/
 
 # Large Generated Texture Packs & Media
 HD_Mods/*/
+*.avi
+*.webm
+*.ogg
+*.mp3
+AI_Upscale_Tools/avi/
+AI_Upscale_Tools/review/movies_data/
 !HD_Mods/
 AI_Upscale_Tools/extracted_blp/
 AI_Upscale_Tools/upscaled_*/

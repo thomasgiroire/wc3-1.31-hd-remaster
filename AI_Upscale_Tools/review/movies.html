@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinématiques WC3 HD — Comparateur Avant / Après</title>
+  <style>
+    :root {
+      --bg-app: #0c0f14;
+      --bg-panel: #131821;
+      --bg-elevated: #1a212e;
+      --border: #2a3447;
+      --text: #e6ebf5;
+      --text-muted: #8f9bb3;
+      --accent: #d4a84f;
+      --accent-soft: rgba(212, 168, 79, 0.14);
+      --green: #22c55e;
+      --radius: 8px;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: Consolas, "Cascadia Code", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg-app); color: var(--text);
+      font-family: var(--font-sans); font-size: 14px;
+    }
+    .app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+    .sidebar {
+      background: var(--bg-panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 16px; gap: 12px; overflow-y: auto;
+    }
+    .nav-links { display: flex; gap: 8px; font-size: 12px; }
+    .nav-links a {
+      color: var(--text-muted); text-decoration: none; padding: 4px 8px;
+      border: 1px solid var(--border); border-radius: 6px;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent); border-color: var(--accent); background: var(--accent-soft);
+    }
+    h1 { font-size: 16px; margin: 0; color: var(--accent); }
+    .movie-item {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg-elevated); cursor: pointer; transition: 0.15s;
+    }
+    .movie-item:hover, .movie-item.active {
+      border-color: var(--accent); background: var(--accent-soft);
+    }
+    .movie-name { font-weight: 600; font-family: var(--font-mono); }
+    .movie-meta { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .main {
+      display: flex; flex-direction: column; padding: 20px; gap: 16px; overflow-y: auto;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    }
+    .stat-card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .stat-val { font-size: 14px; font-family: var(--font-mono); margin-top: 4px; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+    }
+    .btn.active, .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .compare-wrap {
+      position: relative; width: 100%; max-width: 1200px; aspect-ratio: 800 / 368;
+      border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+      background: #000; user-select: none;
+    }
+    .compare-wrap img,
+    .compare-wrap video {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    }
+    .compare-after { clip-path: inset(0 0 0 50%); }
+    .transport {
+      display: flex; align-items: center; gap: 10px; max-width: 1200px;
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 8px 12px;
+    }
+    .transport input[type="range"] {
+      flex: 1; accent-color: var(--accent); cursor: pointer;
+    }
+    .time-display {
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+      min-width: 96px; text-align: center;
+    }
+    .hidden { display: none !important; }
+    .slider-line {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: var(--accent); pointer-events: none;
+    }
+    .badge {
+      position: absolute; top: 10px; padding: 4px 8px; border-radius: 4px;
+      font-size: 11px; font-weight: 600; background: rgba(12,15,20,0.8); border: 1px solid var(--border);
+    }
+    .badge-before { left: 10px; }
+    .badge-after { right: 10px; color: var(--accent); border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="nav-links">
+        <a href="index.html">Accueil</a>
+        <a href="textures.html">Textures</a>
+        <a href="models3d.html">Modèles 3D</a>
+        <a href="movies.html" class="active">Cinématiques</a>
+      </div>
+      <h1>Cinématiques HD</h1>
+      <div id="movie-list">Chargement du rapport...</div>
+    </aside>
+    <main class="main">
+      <div class="stats-grid" id="stats"></div>
+      <div class="controls" id="frame-controls"></div>
+      <div class="compare-wrap" id="compare">
+        <img id="img-before" alt="Original" />
+        <img id="img-after" class="compare-after" alt="HD Upscale" />
+        <video id="vid-before" muted playsinline preload="metadata" class="hidden"></video>
+        <video id="vid-after" muted playsinline preload="metadata" class="compare-after hidden"></video>
+        <div class="slider-line" id="slider-line"></div>
+        <div class="badge badge-before" id="label-left">Original (800×368)</div>
+        <div class="badge badge-after" id="label-right">HD Upscale (1920×884)</div>
+      </div>
+      <div class="transport" id="transport">
+        <button class="btn" id="btn-play">▶ Lecture</button>
+        <input type="range" id="seek-bar" min="0" max="100" step="0.05" value="0" />
+        <span class="time-display" id="time-display">00:00 / 00:00</span>
+        <button class="btn" id="btn-rate-05">0.5×</button>
+        <button class="btn active" id="btn-rate-1">1×</button>
+      </div>
+    </main>
+  </div>
+  <script>
+    const REPORT_URL = "movies_data/_movies_report.json";
+    const FRAMES_DIR = "movies_data/_preview_frames";
+    const VIDEOS_DIR = "movies_data/_preview_videos";
+    const PCTS = [15, 35, 55, 75, 90];
+    let report = [];
+    let currentMovie = null;
+    let currentPct = 15;
+    let currentMode = "video";
+    let leftSource = "before";
+    let rightSource = "after";
+    let playbackRate = 1;
+    let sliderPct = 50;
+    const LABELS = {
+      before: "Original (800×368)",
+      after: "MPS HD (1920p)",
+      reforged: "Reforged (1920p)",
+      clearreality: "ClearRealityV1 SPAN (1920×884)",
+      pbrify: "PBRify SPANv4 (1920×884)",
+      ultrasharp: "4x-UltraSharp RRDB (1920×884)"
+    };
+    const SOURCE_BUTTONS = [
+      ["before", "Original"],
+      ["after", "MPS HD"],
+      ["clearreality", "ClearReality"],
+      ["pbrify", "PBRify SPAN"],
+      ["ultrasharp", "UltraSharp"],
+      ["reforged", "Reforged"]
+    ];
+
+    const imgBefore = document.getElementById("img-before");
+    const imgAfter = document.getElementById("img-after");
+    const vidBefore = document.getElementById("vid-before");
+    const vidAfter = document.getElementById("vid-after");
+    const sliderLine = document.getElementById("slider-line");
+    const transport = document.getElementById("transport");
+    const btnPlay = document.getElementById("btn-play");
+    const seekBar = document.getElementById("seek-bar");
+    const timeDisplay = document.getElementById("time-display");
+    const btnRate05 = document.getElementById("btn-rate-05");
+    const btnRate1 = document.getElementById("btn-rate-1");
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function applySlider(pct) {
+      sliderPct = Math.max(0, Math.min(100, pct));
+      const clip = `inset(0 0 0 ${sliderPct}%)`;
+      imgAfter.style.clipPath = clip;
+      vidAfter.style.clipPath = clip;
+      sliderLine.style.left = `${sliderPct}%`;
+    }
+
+    async function init() {
+      try {
+        const res = await fetch(REPORT_URL);
+        report = await res.json();
+        const intro = report.find(m => m.file === "introx.avi") || report[0];
+        renderList();
+        if (intro) selectMovie(intro);
+      } catch (e) {
+        document.getElementById("movie-list").textContent = "Erreur chargement _movies_report.json: " + e;
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById("movie-list");
+      list.innerHTML = "";
+      report.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "movie-item" + (currentMovie?.file === item.file ? " active" : "");
+        const afterText = item.after
+          ? `${item.after.width}×${item.after.height} • ${item.processing_time_sec}s`
+          : "En attente (Reforged dispo)";
+        div.innerHTML = `<div class="movie-name">${item.file}</div>
+          <div class="movie-meta">${item.before.width}×${item.before.height} → ${afterText}</div>`;
+        div.onclick = () => selectMovie(item);
+        list.appendChild(div);
+      });
+    }
+
+    function selectMovie(item, preservePlayback = false) {
+      const prevMovie = currentMovie;
+      const movieChanged = !prevMovie || prevMovie.file !== item.file;
+      currentMovie = item;
+      renderList();
+      const b = item.before, a = item.after;
+      if (a && movieChanged) rightSource = "after";
+      else if (!a && rightSource === "after") rightSource = "reforged";
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Résolution</div><div class="stat-val">${b.width}×${b.height} → ${a ? a.width + "×" + a.height : "Reforged 1920p"}</div></div>
+        <div class="stat-card"><div class="stat-label">FPS / Durée</div><div class="stat-val">${b.fps} • ${b.duration.toFixed(2)}s</div></div>
+        <div class="stat-card"><div class="stat-label">Taille</div><div class="stat-val">${(b.size_bytes/1e6).toFixed(1)} MB → ${a ? (a.size_bytes/1e6).toFixed(1) + " MB" : "En attente"}</div></div>
+        <div class="stat-card"><div class="stat-label">Temps MPS${item.model ? " • " + item.model.replace(/\.(pth|safetensors)$/i, "") : ""}</div><div class="stat-val">${item.processing_time_sec ? item.processing_time_sec + "s" : "En cours..."}</div></div>
+      `;
+      const fc = document.getElementById("frame-controls");
+      fc.innerHTML = "";
+      const modeLabel = document.createElement("span");
+      modeLabel.textContent = "Mode :";
+      fc.appendChild(modeLabel);
+      [
+        ["video", "Lecture vidéo"],
+        ["frames", "Images clés"]
+      ].forEach(([m, label]) => {
+        const btn = document.createElement("button");
+        btn.className = "btn" + (m === currentMode ? " active" : "");
+        btn.textContent = label;
+        btn.onclick = () => {
+          currentMode = m;
+          if (m === "frames") {
+            vidBefore.pause();
+            vidAfter.pause();
+            btnPlay.textContent = "▶ Lecture";
+          }
+          selectMovie(item, true);
+        };
+        fc.appendChild(btn);
+      });
+      if (currentMode === "frames") {
+        const posLabel = document.createElement("span");
+        posLabel.style.marginLeft = "12px";
+        posLabel.textContent = "Position :";
+        fc.appendChild(posLabel);
+        PCTS.forEach(p => {
+          const btn = document.createElement("button");
+          btn.className = "btn" + (p === currentPct ? " active" : "");
+          btn.textContent = p + "%";
+          btn.onclick = () => { currentPct = p; selectMovie(item, true); };
+          fc.appendChild(btn);
+        });
+      }
+      const leftLabel = document.createElement("span");
+      leftLabel.style.marginLeft = "16px";
+      leftLabel.textContent = "Gauche :";
+      fc.appendChild(leftLabel);
+      const leftSources = currentMode === "frames" ? SOURCE_BUTTONS : [["before", "Original"], ["after", "MPS HD"], ["reforged", "Reforged"]];
+      leftSources.forEach(([s, label]) => {
+        const btn = document.createElement("button");
+        btn.className = "btn" + (s === leftSource ? " active" : "");
+        btn.textContent = label;
+        btn.onclick = () => { leftSource = s; selectMovie(item, true); };
+        fc.appendChild(btn);
+      });
+      const rightLabel = document.createElement("span");
+      rightLabel.style.marginLeft = "12px";
+      rightLabel.textContent = "Droite :";
+      fc.appendChild(rightLabel);
+      leftSources.forEach(([s, label]) => {
+        const btn = document.createElement("button");
+        btn.className = "btn" + (s === rightSource ? " active" : "");
+        btn.textContent = label;
+        btn.onclick = () => { rightSource = s; selectMovie(item, true); };
+        fc.appendChild(btn);
+      });
+      updateMedia(preservePlayback && !movieChanged);
+    }
+
+    const blobCache = new Map();
+    let loadingCount = 0;
+
+    function loadVideoBlob(url) {
+      if (blobCache.has(url)) return blobCache.get(url);
+      const promise = fetch(url)
+        .then(res => (res.ok ? res.blob() : null))
+        .then(blob => (blob ? URL.createObjectURL(blob) : null))
+        .catch(() => null);
+      blobCache.set(url, promise);
+      return promise;
+    }
+
+    async function setVideoSource(vid, url, seekTo, shouldPlay) {
+      if (vid.dataset.src === url) {
+        if (shouldPlay && vid.paused && vid.style.visibility !== "hidden") vid.play().catch(() => {});
+        return;
+      }
+      const reqId = String((parseInt(vid.dataset.reqId || "0", 10) || 0) + 1);
+      vid.dataset.reqId = reqId;
+      vid.dataset.src = url;
+      vid.style.visibility = "visible";
+
+      loadingCount++;
+      btnPlay.textContent = "⏳ Chargement...";
+      btnPlay.disabled = true;
+
+      const blobUrl = await loadVideoBlob(url);
+      loadingCount = Math.max(0, loadingCount - 1);
+      if (loadingCount === 0) {
+        btnPlay.disabled = false;
+        btnPlay.textContent = vidBefore.paused ? "▶ Lecture" : "⏸ Pause";
+      }
+      if (vid.dataset.reqId !== reqId) return;
+
+      if (!blobUrl) {
+        vid.removeAttribute("src");
+        vid.style.visibility = "hidden";
+        return;
+      }
+
+      vid.onerror = () => { vid.style.visibility = "hidden"; };
+      vid.src = blobUrl;
+      vid.playbackRate = playbackRate;
+      const onMeta = () => {
+        vid.removeEventListener("loadedmetadata", onMeta);
+        if (vid.dataset.reqId !== reqId) return;
+        if (vid === vidBefore && isFinite(vid.duration) && vid.duration > 0) {
+          seekBar.max = vid.duration;
+          timeDisplay.textContent = `${formatTime(seekTo)} / ${formatTime(vid.duration)}`;
+        }
+        if (seekTo > 0 && seekTo < (vid.duration || Infinity)) {
+          vid.currentTime = seekTo;
+        }
+        if (shouldPlay) vid.play().catch(() => {});
+      };
+      vid.addEventListener("loadedmetadata", onMeta);
+      vid.load();
+    }
+
+    function updateMedia(preservePlayback) {
+      if (!currentMovie) return;
+      const base = currentMovie.file.replace(".avi", "");
+      document.getElementById("label-left").textContent = LABELS[leftSource];
+      document.getElementById("label-right").textContent = LABELS[rightSource];
+
+      const isVideo = currentMode === "video";
+      imgBefore.classList.toggle("hidden", isVideo);
+      imgAfter.classList.toggle("hidden", isVideo);
+      vidBefore.classList.toggle("hidden", !isVideo);
+      vidAfter.classList.toggle("hidden", !isVideo);
+      transport.classList.toggle("hidden", !isVideo);
+
+      if (isVideo) {
+        const wasPlaying = preservePlayback && !vidBefore.paused;
+        const t = preservePlayback ? vidBefore.currentTime : 0;
+        const leftUrl = `${VIDEOS_DIR}/${base}_${leftSource}.webm`;
+        const rightUrl = `${VIDEOS_DIR}/${base}_${rightSource}.webm`;
+        setVideoSource(vidBefore, leftUrl, t, wasPlaying);
+        setVideoSource(vidAfter, rightUrl, t, wasPlaying);
+        if (!preservePlayback) {
+          vidBefore.pause();
+          vidAfter.pause();
+          btnPlay.textContent = "▶ Lecture";
+          seekBar.value = 0;
+          timeDisplay.textContent = `00:00 / ${formatTime(currentMovie.before.duration)}`;
+        }
+      } else {
+        imgBefore.onerror = () => { imgBefore.style.visibility = "hidden"; };
+        imgAfter.onerror = () => { imgAfter.style.visibility = "hidden"; };
+        imgBefore.style.visibility = "visible";
+        imgAfter.style.visibility = "visible";
+        imgBefore.src = `${FRAMES_DIR}/${base}_${currentPct}_${leftSource}.png`;
+        imgAfter.src = `${FRAMES_DIR}/${base}_${currentPct}_${rightSource}.png`;
+      }
+      applySlider(sliderPct);
+    }
+
+    btnPlay.onclick = () => {
+      if (vidBefore.paused) {
+        vidAfter.currentTime = vidBefore.currentTime;
+        vidBefore.play().catch(() => {});
+        if (vidAfter.style.visibility !== "hidden") vidAfter.play().catch(() => {});
+        btnPlay.textContent = "⏸ Pause";
+      } else {
+        vidBefore.pause();
+        vidAfter.pause();
+        btnPlay.textContent = "▶ Lecture";
+      }
+    };
+
+    vidBefore.addEventListener("play", () => { btnPlay.textContent = "⏸ Pause"; });
+    vidBefore.addEventListener("pause", () => { btnPlay.textContent = "▶ Lecture"; });
+    vidBefore.addEventListener("ended", () => {
+      vidAfter.pause();
+      btnPlay.textContent = "▶ Lecture";
+    });
+
+    vidBefore.addEventListener("timeupdate", () => {
+      const dur = vidBefore.duration || currentMovie?.before?.duration || 0;
+      if (dur > 0 && document.activeElement !== seekBar) {
+        seekBar.max = dur;
+        seekBar.value = vidBefore.currentTime;
+      }
+      timeDisplay.textContent = `${formatTime(vidBefore.currentTime)} / ${formatTime(dur)}`;
+      if (vidAfter.style.visibility !== "hidden" && !vidBefore.paused) {
+        if (Math.abs(vidAfter.currentTime - vidBefore.currentTime) > 0.1) {
+          vidAfter.currentTime = vidBefore.currentTime;
+        }
+      }
+    });
+
+    vidBefore.addEventListener("loadedmetadata", () => {
+      if (isFinite(vidBefore.duration) && vidBefore.duration > 0) {
+        seekBar.max = vidBefore.duration;
+        timeDisplay.textContent = `${formatTime(vidBefore.currentTime)} / ${formatTime(vidBefore.duration)}`;
+      }
+    });
+
+    function handleSeek() {
+      const t = parseFloat(seekBar.value);
+      if (vidBefore.readyState >= 1 && isFinite(vidBefore.duration)) {
+        vidBefore.currentTime = Math.min(t, vidBefore.duration);
+      }
+      if (vidAfter.readyState >= 1 && isFinite(vidAfter.duration)) {
+        vidAfter.currentTime = Math.min(t, vidAfter.duration);
+      }
+      const dur = vidBefore.duration || currentMovie?.before?.duration || 0;
+      timeDisplay.textContent = `${formatTime(t)} / ${formatTime(dur)}`;
+    }
+    seekBar.addEventListener("input", handleSeek);
+    seekBar.addEventListener("change", handleSeek);
+
+    function setRate(r) {
+      playbackRate = r;
+      vidBefore.playbackRate = r;
+      vidAfter.playbackRate = r;
+      btnRate05.classList.toggle("active", r === 0.5);
+      btnRate1.classList.toggle("active", r === 1);
+    }
+    btnRate05.onclick = () => setRate(0.5);
+    btnRate1.onclick = () => setRate(1);
+
+    const wrap = document.getElementById("compare");
+    wrap.addEventListener("mousemove", e => {
+      const rect = wrap.getBoundingClientRect();
+      applySlider(((e.clientX - rect.left) / rect.width) * 100);
+    });
+    wrap.addEventListener("touchmove", e => {
+      if (!e.touches.length) return;
+      const rect = wrap.getBoundingClientRect();
+      applySlider(((e.touches[0].clientX - rect.left) / rect.width) * 100);
+    }, { passive: true });
+
+    init();
+  </script>
+</body>
+</html>

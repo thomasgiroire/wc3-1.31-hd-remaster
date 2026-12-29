@@ -10,6 +10,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 - **Textures HD (`5 558` textures)** : Upscaling `4x` avec préservation du canal alpha / *team-color*, reconverties en **BLP1** avec mipmaps et compression JPEG optimisée (~85–90%).
 - **Modèles 3D (`Custom_3D_HybridV2`)** : Subdivision et lissage/renforcement des maillages classiques.
+- **Cinématiques HD (`Custom_HD_Movies`)** : Upscaling des 9 `.avi` originaux (crop `800×360` → **`1920×864`**, VP9 `Profile 0` / `yuv420p`) via **`4x-PBRify_UpscalerSPANV4.pth`** sur MPS, pistes audio FR séparées (`movies/audio/*.mp3`) intactes. Voir [UPSCALING_MOVIES_GUIDE.md](AI_Upscale_Tools/UPSCALING_MOVIES_GUIDE.md).
 - **Effets & Rendu** : Pack de particules (`Custom_FX_Particles`) + profil `ReShade_WC3`.
 - **Gestion modulaire** : Activation/désactivation à la volée dans `war3.w3mod/` via les scripts `HD_Mods/Switch-*.ps1` (Windows) et `HD_Mods/remove_wc3_mods_mac.sh` (macOS).
 
@@ -69,6 +70,8 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 - `AI_Upscale_Tools/m1_batch_hybrid_v2.py` — Upscale `HybridV2` + fix alpha
 - `AI_Upscale_Tools/v3_cavity_relief.py` & `build_v3_blp1_pack.py` — Relief V3 + pack BLP1
 - `AI_Upscale_Tools/batch_png_to_blp1.py` — Conversion `.png` → `.blp` (BLP1)
+- `AI_Upscale_Tools/upscale_movies.py` & [UPSCALING_MOVIES_GUIDE.md](AI_Upscale_Tools/UPSCALING_MOVIES_GUIDE.md) — Upscale des 9 cinématiques `.avi` (`PBRify SPANv4`, VP9 `Profile 0`)
+- `AI_Upscale_Tools/review/` — Interface web de revue (`index.html`, `textures.html`, `models3d.html`, `movies.html`)
 - `HD_Mods/Switch-*.ps1` & `HD_Mods/remove_wc3_mods_mac.sh` — Gestion des mods
 - `mac_quit_fix/patch_libclientsdk.py` — Correctif de fermeture macOS
 
