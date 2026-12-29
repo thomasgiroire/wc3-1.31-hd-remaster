@@ -34,8 +34,9 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 ## 3. Patch VF (`frFR`) sur une installation EN (`enUS`)
 
 1. Partir d'une installation propre de **Warcraft III 1.31.1 (`enUS`)**.
-2. Utiliser `WC3LanguagePatcher` pour extraire/générer le pack de localisation `frFR` (textes, voix, campagnes).
-3. Déployer les fichiers patchés dans le dossier d'override `war3.w3mod/` de l'installation (la version `1.31.1` lit prioritairement les fichiers locaux dans `war3.w3mod/`).
+2. Récupérer les fichiers de langue française depuis une installation/CD-ROM classique **`frFR`** (ex. version `1.27a/1.27b frFR`).
+3. Utiliser **`WC3LanguagePatcher`** pour extraire les MPQ français et générer le pack de localisation `frFR` (textes, voix, campagnes).
+4. Déployer le pack généré dans le dossier d'override `war3.w3mod/` de l'installation `1.31.1` (la version `1.31.1` lit prioritairement les fichiers locaux dans `war3.w3mod/`).
 
 ---
 
