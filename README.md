@@ -17,8 +17,9 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ## 2. Processus itératif (REX)
 
-1. **Extraction des assets classiques** (`AI_Upscale_Tools/extract_blp_to_png.py`) :
-   - Extraction des `5 810` fichiers `.blp` depuis `war3.w3mod` vers `.png` (`5 558` décodés, `252` ignorés/laissés en fallback natif).
+1. **Extraction des assets classiques** :
+   - **Étape CASC (`CascView`)** : Extraction des `5 810` fichiers `.blp` (~186 Mo) depuis le stockage CASC de **Warcraft III 1.31.1 (`war3.w3mod`)** vers `AI_Upscale_Tools/extracted_blp/`, en conservant l'arborescence (`replaceabletextures/`, `ui/`, `textures/`, `doodads/`, `units/`, `terrainart/`, `buildings/`, `sharedmodels/`, `environment/`).
+   - **Décodage `.blp` → `.png`** (`AI_Upscale_Tools/extract_blp_to_png.py`) : Conversion vers `.png` (`5 558` décodés, `252` non supportés journalisés dans `_extract_errors.txt` et laissés en fallback natif).
 2. **Essais et sélection des modèles d'upscale IA** (voir `AI_Upscale_Tools/UPSCALER_SPECIALIZED_DOSSIER.md`) :
    - *Essais initiaux* (`RealESRGAN`, `NMKD`, `SD 1.5 / SDXL Tile`) : trop lisses ou dérive stylistique par rapport à la direction artistique originale.
    - *Itération 1 (`m1_batch_ultrasharp.py`)* : `4x-UltraSharp.pth` sur Apple Silicon (MPS) — netteté fidèle et rapide (~42 min pour 5 558 textures).
