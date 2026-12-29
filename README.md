@@ -84,11 +84,16 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
    - Installer **Warcraft III 1.31.1** (`enUS`), puis appliquer si besoin le patch `frFR` dans `war3.w3mod/`.
    - Sur **macOS**, appliquer le correctif de fermeture : `python3 mac_quit_fix/patch_libclientsdk.py`.
 
-2. **Extraire, upscaler et reconvertir les textures** :
+2. **Extraire, upscaler et reconvertir les textures (pour obtenir le pack final `Custom_AI_HybridV3_Relief`)** :
    - Tous les scripts utilisent des chemins relatifs au dépôt par défaut ; vous pouvez régler `DEFAULT_SRC` / `DEFAULT_DST` (ou passer `--src` / `--dst`) selon vos dossiers de travail.
-   - Extraire les `.blp` : `python3 AI_Upscale_Tools/extract_blp_to_png.py`
-   - Upscaler (`4x-UltraSharp.pth`) : `python3 AI_Upscale_Tools/m1_batch_ultrasharp.py` (ou `m1_batch_hybrid_v2.py` + `v3_cavity_relief.py`)
-   - Reconvertir en BLP1 : `python3 AI_Upscale_Tools/batch_png_to_blp1.py` (ou `build_v3_blp1_pack.py`)
+   - Enchaîner les 5 commandes suivantes :
+     ```bash
+     python3 AI_Upscale_Tools/extract_blp_to_png.py
+     python3 AI_Upscale_Tools/m1_batch_hybrid_v2.py
+     python3 AI_Upscale_Tools/batch_png_to_blp1.py
+     python3 AI_Upscale_Tools/v3_cavity_relief.py
+     python3 AI_Upscale_Tools/build_v3_blp1_pack.py
+     ```
 
 3. **Déployer les mods** :
    - **Windows** : `.\HD_Mods\Switch-Mode.ps1 -Mode hd` pour activer le mode **HD Full** (ou `-Mode sd` pour revenir au mode **Normal/SD**).
