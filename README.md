@@ -25,6 +25,17 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
    - *Itération 1 (`m1_batch_ultrasharp.py`)* : `4x-UltraSharp.pth` sur Apple Silicon (MPS) — retenu après revue pour sa netteté fidèle et sa rapidité (~42 min pour 5 558 textures).
    - *Itération 2 (`m1_batch_hybrid_v2.py`)* : pipeline hybride construit à partir des retours d'annotation, avec correction du canal alpha (`alpha_fixed=880`).
    - *Itération 3 (`v3_cavity_relief.py`)* : ajout de relief/cavité validé par comparaison visuelle pour accentuer les détails sans sur-contraster.
+
+   **Matrice finale d'upscale par catégorie (`m1_batch_hybrid_v2.py`) :**
+
+   | Catégorie / Dossier | Pipeline | Modèle(s) utilisé(s) |
+   | :--- | :--- | :--- |
+   | `units/` | `m1sdusv2lite` | `1x SkinDiffDetail` → `4x UltraSharpV2_Lite` |
+   | `buildings/` | `m1sdusv2` | `1x SkinDiffDetail` → `4x UltraSharpV2 DAT2` |
+   | `terrainart/` (pierre / falaise / mur) | `m1sdtexdat2` | `1x SkinDiffDetail` → `4x TextureDAT2_otf` |
+   | `terrainart/` (autres) | `m1usv2lite` | `4x UltraSharpV2_Lite` |
+   | `doodads/` (arbres `*tree*`) | `m1ultrasharp` | `4x-UltraSharp.pth` |
+   | `ui/` | `m1illustdat2` | `4x IllustrationJaNai_V1_DAT2_190k` |
 3. **Reconversion BLP1** (`AI_Upscale_Tools/batch_png_to_blp1.py` & `build_v3_blp1_pack.py`) :
    - Redimensionnement puissance de 2, génération de mipmaps et compression BLP1 pour un chargement fluide en jeu.
 4. **Revue visuelle** (`AI_Upscale_Tools/review/`) :
