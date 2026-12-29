@@ -1,0 +1,82 @@
+# Warcraft III (1.31.1) — REX Remaster HD (Textures, Modèles 3D, FX & Compatibilité macOS)
+
+Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft III 1.31.1** (Windows & macOS) : upscaling IA des textures, amélioration des modèles 3D, effets de particules, ReShade, patch VF sur installation EN, et correctif de compatibilité macOS.
+
+> **Note légale :** Ce dépôt ne contient aucun fichier propriétaire Blizzard, aucune archive d'installation, ni aucune clé CD. Vous devez posséder une copie légitime de Warcraft III (1.31.1). Tous les chemins sont relatifs au dossier du projet (`./`).
+
+---
+
+## 1. Résultat final
+
+- **Textures HD (`5 558` textures)** : Upscaling `4x` avec préservation du canal alpha / *team-color*, reconverties en **BLP1** avec mipmaps et compression JPEG optimisée (~85–90%).
+- **Modèles 3D (`Custom_3D_HybridV2`)** : Subdivision et lissage/renforcement des maillages classiques.
+- **Effets & Rendu** : Pack de particules (`Custom_FX_Particles`) + profil `ReShade_WC3`.
+- **Gestion modulaire** : Activation/désactivation à la volée dans `war3.w3mod/` via les scripts `HD_Mods/Switch-*.ps1` (Windows) et `HD_Mods/remove_wc3_mods_mac.sh` (macOS).
+
+---
+
+## 2. Processus itératif (REX)
+
+1. **Extraction des assets classiques** (`AI_Upscale_Tools/extract_blp_to_png.py`) :
+   - Extraction des `5 810` fichiers `.blp` depuis `war3.w3mod` vers `.png` (`5 558` décodés, `252` ignorés/laissés en fallback natif).
+2. **Essais et sélection des modèles d'upscale IA** (voir `AI_Upscale_Tools/UPSCALER_SPECIALIZED_DOSSIER.md`) :
+   - *Essais initiaux* (`RealESRGAN`, `NMKD`, `SD 1.5 / SDXL Tile`) : trop lisses ou dérive stylistique par rapport à la direction artistique originale.
+   - *Itération 1 (`m1_batch_ultrasharp.py`)* : `4x-UltraSharp.pth` sur Apple Silicon (MPS) — netteté fidèle et rapide (~42 min pour 5 558 textures).
+   - *Itération 2 (`m1_batch_hybrid_v2.py`)* : Pipeline hybride avec correction alpha (`alpha_fixed=880`).
+   - *Itération 3 (`v3_cavity_relief.py`)* : Ajout de relief/cavité pour accentuer les détails sans sur-contraster.
+3. **Reconversion BLP1** (`AI_Upscale_Tools/batch_png_to_blp1.py` & `build_v3_blp1_pack.py`) :
+   - Redimensionnement puissance de 2, génération de mipmaps et compression BLP1 pour un chargement fluide en jeu.
+4. **Revue visuelle** (`AI_Upscale_Tools/review/`) :
+   - Interface web locale (`index.html`, `models3d.html`) pour comparer les rendus avant/après.
+
+---
+
+## 3. Patch VF (`frFR`) sur une installation EN (`enUS`)
+
+1. Partir d'une installation propre de **Warcraft III 1.31.1 (`enUS`)**.
+2. Utiliser `WC3LanguagePatcher` pour extraire/générer le pack de localisation `frFR` (textes, voix, campagnes).
+3. Déployer les fichiers patchés dans le dossier d'override `war3.w3mod/` de l'installation (la version `1.31.1` lit prioritairement les fichiers locaux dans `war3.w3mod/`).
+
+---
+
+## 4. Installation & Compatibilité macOS (`1.31.1`)
+
+1. **Installation** : Utiliser le client **Warcraft III 1.31.1 Mac** et placer les mods dans `war3.w3mod/`.
+2. **Désactivation rapide des mods** : `./HD_Mods/remove_wc3_mods_mac.sh`.
+3. **Correctif de fermeture (`mac_quit_fix/`)** :
+   - Sur macOS (notamment Apple Silicon), le jeu se fige à la fermeture dans `libClientSdk.dylib`.
+   - Appliquer le patch Python documenté dans [mac_quit_fix/README.md](mac_quit_fix/README.md) via `python3 mac_quit_fix/patch_libclientsdk.py`.
+
+---
+
+## 5. Scripts conservés (re-run)
+
+- `AI_Upscale_Tools/extract_blp_to_png.py` — Extraction `.blp` → `.png`
+- `AI_Upscale_Tools/m1_batch_ultrasharp.py` — Upscale `4x-UltraSharp` (MPS)
+- `AI_Upscale_Tools/m1_batch_hybrid_v2.py` — Upscale `HybridV2` + fix alpha
+- `AI_Upscale_Tools/v3_cavity_relief.py` & `build_v3_blp1_pack.py` — Relief V3 + pack BLP1
+- `AI_Upscale_Tools/batch_png_to_blp1.py` — Conversion `.png` → `.blp` (BLP1)
+- `HD_Mods/Switch-*.ps1` & `HD_Mods/remove_wc3_mods_mac.sh` — Gestion des mods
+- `mac_quit_fix/patch_libclientsdk.py` — Correctif de fermeture macOS
+
+---
+
+## 6. Reproduire sur une autre machine (pas à pas)
+
+1. **Cloner le dépôt et préparer le jeu** :
+   ```bash
+   git clone https://github.com/thomasgiroire/wc3-1.31-hd-remaster.git
+   cd wc3-1.31-hd-remaster
+   ```
+   - Installer **Warcraft III 1.31.1** (`enUS`), puis appliquer si besoin le patch `frFR` dans `war3.w3mod/`.
+   - Sur **macOS**, appliquer le correctif de fermeture : `python3 mac_quit_fix/patch_libclientsdk.py`.
+
+2. **Extraire, upscaler et reconvertir les textures** :
+   - Tous les scripts utilisent des chemins relatifs au dépôt par défaut ; vous pouvez régler `DEFAULT_SRC` / `DEFAULT_DST` (ou passer `--src` / `--dst`) selon vos dossiers de travail.
+   - Extraire les `.blp` : `python3 AI_Upscale_Tools/extract_blp_to_png.py`
+   - Upscaler (`4x-UltraSharp.pth`) : `python3 AI_Upscale_Tools/m1_batch_ultrasharp.py` (ou `m1_batch_hybrid_v2.py` + `v3_cavity_relief.py`)
+   - Reconvertir en BLP1 : `python3 AI_Upscale_Tools/batch_png_to_blp1.py` (ou `build_v3_blp1_pack.py`)
+
+3. **Déployer les mods** :
+   - **Windows** : `.\HD_Mods\Switch-Mode.ps1 -Mode hd` pour activer le mode **HD Full** (ou `-Mode sd` pour revenir au mode **Normal/SD**).
+   - **macOS** : `./HD_Mods/switch_mods_mac.sh hd` pour activer le mode **HD Full** (ou `./HD_Mods/switch_mods_mac.sh sd` pour revenir au mode **Normal/SD**).

@@ -1,0 +1,738 @@
+[
+  {
+    "id": "rifleman",
+    "label": "Rifleman (Fusilier)",
+    "category": "Humain \u00b7 Unit\u00e9",
+    "gamePath": "war3.w3mod\\units\\human\\rifleman\\rifleman.mdx",
+    "texture": "/models/rifleman/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/rifleman/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/rifleman/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/rifleman/texture_v3_relief.png"
+      },
+      {
+        "key": "cavity_soft",
+        "label": "HD Hybride V2 + Relief doux",
+        "url": "/models/rifleman/texture_cavity_soft.png"
+      },
+      {
+        "key": "cavity_med",
+        "label": "HD Hybride V2 + Relief moyen",
+        "url": "/models/rifleman/texture_cavity_med.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/rifleman/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/rifleman/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/rifleman/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/rifleman/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/rifleman/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "rifleman_portrait",
+    "label": "Rifleman (Portrait)",
+    "category": "Humain \u00b7 Portrait",
+    "gamePath": "war3.w3mod\\units\\human\\rifleman\\rifleman_portrait.mdx",
+    "texture": "/models/rifleman_portrait/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/rifleman_portrait/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/rifleman_portrait/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/rifleman_portrait/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/rifleman_portrait/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/rifleman_portrait/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/rifleman_portrait/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/rifleman_portrait/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/rifleman_portrait/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "footman",
+    "label": "Footman (Fantassin)",
+    "category": "Humain \u00b7 Unit\u00e9",
+    "gamePath": "war3.w3mod\\units\\human\\footman\\footman.mdx",
+    "texture": "/models/footman/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/footman/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/footman/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/footman/texture_v3_relief.png"
+      },
+      {
+        "key": "cavity_soft",
+        "label": "HD Hybride V2 + Relief doux",
+        "url": "/models/footman/texture_cavity_soft.png"
+      },
+      {
+        "key": "cavity_med",
+        "label": "HD Hybride V2 + Relief moyen",
+        "url": "/models/footman/texture_cavity_med.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/footman/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/footman/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/footman/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/footman/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/footman/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "heropaladin",
+    "label": "Paladin",
+    "category": "Humain \u00b7 H\u00e9ros",
+    "gamePath": "war3.w3mod\\units\\human\\heropaladin\\heropaladin.mdx",
+    "texture": "/models/heropaladin/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/heropaladin/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/heropaladin/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/heropaladin/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/heropaladin/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/heropaladin/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/heropaladin/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/heropaladin/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/heropaladin/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "sharp_v2",
+    "blackTransparent": false
+  },
+  {
+    "id": "grunt",
+    "label": "Grunt",
+    "category": "Orc \u00b7 Unit\u00e9",
+    "gamePath": "war3.w3mod\\units\\orc\\grunt\\grunt.mdx",
+    "texture": "/models/grunt/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/grunt/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/grunt/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/grunt/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/grunt/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/grunt/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/grunt/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/grunt/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/grunt/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "huntress",
+    "label": "Huntress (Chasseresse)",
+    "category": "Elfe de la nuit \u00b7 Unit\u00e9",
+    "gamePath": "war3.w3mod\\units\\nightelf\\huntress\\huntress.mdx",
+    "texture": "/models/huntress/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/huntress/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/huntress/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/huntress/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/huntress/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/huntress/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/huntress/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/huntress/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/huntress/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "acolyte",
+    "label": "Acolyte",
+    "category": "Mort-vivant \u00b7 Ouvrier",
+    "gamePath": "war3.w3mod\\units\\undead\\acolyte\\acolyte.mdx",
+    "texture": "/models/acolyte/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/acolyte/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/acolyte/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/acolyte/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/acolyte/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/acolyte/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/acolyte/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/acolyte/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/acolyte/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "frostwyrm",
+    "label": "Frost Wyrm (Wyrm de givre)",
+    "category": "Mort-vivant \u00b7 Volant",
+    "gamePath": "war3.w3mod\\units\\undead\\frostwyrm\\frostwyrm.mdx",
+    "texture": "/models/frostwyrm/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/frostwyrm/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/frostwyrm/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/frostwyrm/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/frostwyrm/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/frostwyrm/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/frostwyrm/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/frostwyrm/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/frostwyrm/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "townhall",
+    "label": "Town Hall (H\u00f4tel de ville)",
+    "category": "Humain \u00b7 B\u00e2timent",
+    "gamePath": "war3.w3mod\\buildings\\human\\townhall\\townhall.mdx",
+    "texture": "/models/townhall/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/townhall/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/townhall/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/townhall/texture_v3_relief.png"
+      },
+      {
+        "key": "cavity_soft",
+        "label": "HD Hybride V2 + Relief doux",
+        "url": "/models/townhall/texture_cavity_soft.png"
+      },
+      {
+        "key": "cavity_med",
+        "label": "HD Hybride V2 + Relief moyen",
+        "url": "/models/townhall/texture_cavity_med.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/townhall/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/townhall/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/townhall/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/townhall/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/townhall/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "sharp_v2",
+    "blackTransparent": false
+  },
+  {
+    "id": "altarofkings",
+    "label": "Altar of Kings (Autel)",
+    "category": "Humain \u00b7 B\u00e2timent",
+    "gamePath": "war3.w3mod\\buildings\\human\\altarofkings\\altarofkings.mdx",
+    "texture": "/models/altarofkings/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/altarofkings/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/altarofkings/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/altarofkings/texture_v3_relief.png"
+      },
+      {
+        "key": "cavity_soft",
+        "label": "HD Hybride V2 + Relief doux",
+        "url": "/models/altarofkings/texture_cavity_soft.png"
+      },
+      {
+        "key": "cavity_med",
+        "label": "HD Hybride V2 + Relief moyen",
+        "url": "/models/altarofkings/texture_cavity_med.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/altarofkings/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/altarofkings/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/altarofkings/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/altarofkings/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/altarofkings/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "sharp_v2",
+    "blackTransparent": false
+  },
+  {
+    "id": "moonwell",
+    "label": "Moon Well (Puits de lune)",
+    "category": "Elfe de la nuit \u00b7 B\u00e2timent",
+    "gamePath": "war3.w3mod\\buildings\\nightelf\\moonwell\\moonwell.mdx",
+    "texture": "/models/moonwell/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/moonwell/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/moonwell/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/moonwell/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/moonwell/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/moonwell/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/moonwell/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/moonwell/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/moonwell/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false
+  },
+  {
+    "id": "ashentree0",
+    "label": "Ashenvale Tree (Arbre)",
+    "category": "D\u00e9cor \u00b7 Doodad",
+    "gamePath": "war3.w3mod\\doodads\\terrain\\ashentree\\ashentree0.mdx",
+    "texture": "/models/ashentree0/texture_hybrid_v2.png",
+    "textures": [
+      {
+        "key": "orig",
+        "label": "Originale (BLP)",
+        "url": "/models/ashentree0/texture_orig.png"
+      },
+      {
+        "key": "hybrid_v2",
+        "label": "HD Hybride V2",
+        "url": "/models/ashentree0/texture_hybrid_v2.png"
+      },
+      {
+        "key": "v3_relief",
+        "label": "HD Hybride V3 (Cavity Med)",
+        "url": "/models/ashentree0/texture_v3_relief.png"
+      },
+      {
+        "key": "none",
+        "label": "Aucune (couleur unie)",
+        "url": ""
+      }
+    ],
+    "variants": [
+      {
+        "key": "orig",
+        "label": "Original (1.31.1)",
+        "url": "/models/ashentree0/orig.json"
+      },
+      {
+        "key": "smooth",
+        "label": "Normales liss\u00e9es",
+        "url": "/models/ashentree0/smooth.json"
+      },
+      {
+        "key": "subdiv_pn",
+        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "url": "/models/ashentree0/subdiv_pn.json"
+      },
+      {
+        "key": "loop_strong",
+        "label": "PN + Taubin fort (\u00d74)",
+        "url": "/models/ashentree0/loop_strong.json"
+      },
+      {
+        "key": "sharp_v2",
+        "label": "Sharp-Aware V2",
+        "url": "/models/ashentree0/sharp_v2.json"
+      }
+    ],
+    "defaultVariant": "loop_strong",
+    "blackTransparent": true
+  }
+]

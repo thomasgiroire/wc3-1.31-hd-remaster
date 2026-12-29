@@ -1,0 +1,12 @@
+services:
+  wc3-review:
+    build: .
+    container_name: wc3-review
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      - REVIEW_DIR=/app/review
+      - PORT=8787
+    volumes:
+      - /volume1/Dev/WC3_Work/AI_Upscale_Tools/review:/app/review

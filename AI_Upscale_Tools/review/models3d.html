@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparateur 3D MDX — Warcraft III 1.31.1</title>
+  <style>
+    :root {
+      --bg-app: #0c0f14;
+      --bg-panel: #131821;
+      --bg-elevated: #1a212e;
+      --bg-hover: #212a3a;
+      --border: #2a3447;
+      --border-strong: #3b4963;
+      --text: #e6ebf5;
+      --text-muted: #8f9bb3;
+      --accent: #d4a84f;
+      --accent-soft: rgba(212, 168, 79, 0.14);
+      --green: #22c55e;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: Consolas, "Cascadia Code", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg-app); color: var(--text);
+      font-family: var(--font-sans); font-size: 13px; overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      height: 100vh; width: 100vw;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand-row h1 {
+      margin: 0; font-size: 15px; font-weight: 700; color: var(--accent);
+    }
+    .back-link {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 8px; padding: 5px 9px;
+      border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg-elevated); color: var(--text-muted);
+      text-decoration: none; font-size: 12px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .back-link:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+
+    .section-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-muted); padding: 12px 16px 6px; font-weight: 600;
+    }
+    .model-list {
+      padding: 0 10px 10px; display: flex; flex-direction: column; gap: 5px;
+      max-height: 270px; overflow-y: auto;
+    }
+    .model-item {
+      padding: 10px 12px; border-radius: 7px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text); text-align: left; cursor: pointer;
+      transition: all 0.12s;
+    }
+    .model-item:hover { background: var(--bg-hover); }
+    .model-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(212, 168, 79, 0.45);
+    }
+    .model-item .name { font-weight: 600; font-size: 13px; }
+    .model-item .cat { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .stats-card {
+      margin: 4px 12px 10px; padding: 10px 12px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .stat-line {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 3px 0; font-size: 12px;
+    }
+    .stat-line .lbl { color: var(--text-muted); }
+    .stat-line .val { font-family: var(--font-mono); color: var(--text); }
+    .stat-line .delta { color: var(--green); font-size: 11px; margin-left: 4px; }
+
+    .geoset-box {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+    .geoset-actions {
+      display: flex; gap: 6px; padding: 0 12px 8px;
+    }
+    .mini-btn {
+      flex: 1; padding: 4px 6px; font-size: 11px;
+      background: var(--bg-elevated); color: var(--text-muted);
+      border: 1px solid var(--border); border-radius: 5px; cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .mini-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .geoset-list {
+      flex: 1; overflow-y: auto; padding: 0 12px 12px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .geo-row {
+      display: flex; align-items: center; gap: 7px;
+      padding: 4px 6px; border-radius: 5px; font-size: 11px;
+      color: var(--text-muted); cursor: pointer;
+    }
+    .geo-row:hover { background: var(--bg-hover); color: var(--text); }
+    .geo-row input { accent-color: var(--accent); margin: 0; }
+    .geo-row .meta { margin-left: auto; font-family: var(--font-mono); font-size: 10px; opacity: 0.8; }
+
+    /* Main stage */
+    .main {
+      display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .tb-group {
+      display: flex; align-items: center; gap: 5px;
+    }
+    .tb-sep { width: 1px; height: 22px; background: var(--border); }
+    .tb-label { font-size: 11px; color: var(--text-muted); margin-right: 2px; }
+    select, .tb-btn {
+      background: var(--bg-elevated); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 9px; font-size: 12px; cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .tb-btn:hover, select:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .tb-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .viewports {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 2px; background: var(--border);
+      position: relative;
+    }
+    .viewports.split-mode {
+      display: block;
+    }
+    .vp {
+      position: relative; background: #0e131b; overflow: hidden;
+    }
+    .viewports.split-mode .vp {
+      position: absolute; inset: 0;
+      background: transparent;
+    }
+    .viewports.split-mode #vpB {
+      pointer-events: none;
+    }
+    .viewports.split-mode #vpB .vp-badge {
+      left: auto; right: 10px;
+    }
+    .split-handle {
+      display: none;
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 24px; transform: translateX(-50%);
+      cursor: ew-resize; z-index: 10;
+      touch-action: none;
+    }
+    .viewports.split-mode .split-handle {
+      display: block;
+    }
+    .split-handle::before {
+      content: "";
+      position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 2px; transform: translateX(-50%);
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+    }
+    .split-handle::after {
+      content: "⇄";
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+    .vp canvas {
+      display: block; width: 100%; height: 100%; cursor: grab;
+    }
+    .vp canvas:active { cursor: grabbing; }
+    .vp-badge {
+      position: absolute; top: 10px; left: 10px;
+      padding: 5px 10px; border-radius: 6px;
+      background: rgba(12, 15, 20, 0.82);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+    .vp-badge .title { font-weight: 700; font-size: 12px; color: var(--accent); }
+    .vp-badge .sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .vp-hint {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(12, 15, 20, 0.72);
+      border: 1px solid var(--border);
+      font-size: 11px; color: var(--text-muted);
+      pointer-events: none; white-space: nowrap;
+    }
+
+    .game-path {
+      padding: 6px 14px; font-family: var(--font-mono); font-size: 11px;
+      color: var(--text-muted); background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <h1>Comparateur 3D MDX</h1>
+        </div>
+        <a class="back-link" href="/index.html">← Revue Textures</a>
+      </div>
+
+      <div class="section-title">Modèles test</div>
+      <div id="modelList" class="model-list"></div>
+
+      <div class="section-title">Comparaison géométrie</div>
+      <div class="stats-card">
+        <div class="stat-line"><span class="lbl">Sommets (A → B)</span><span id="statVerts" class="val">—</span></div>
+        <div class="stat-line"><span class="lbl">Triangles (A → B)</span><span id="statTris" class="val">—</span></div>
+        <div class="stat-line"><span class="lbl">Geosets actifs</span><span id="statGeos" class="val">—</span></div>
+      </div>
+
+      <div class="geoset-box">
+        <div class="section-title">Geosets</div>
+        <div class="geoset-actions">
+          <button id="btnGeoAll" class="mini-btn">Tous</button>
+          <button id="btnGeoMain" class="mini-btn active">Principal</button>
+          <button id="btnGeoNone" class="mini-btn">Aucun</button>
+        </div>
+        <div id="geosetList" class="geoset-list"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="tb-group">
+          <span class="tb-label">Gauche (A) :</span>
+          <select id="selVariantA" title="Modèle 3D gauche"></select>
+          <select id="selTexA" title="Texture gauche"></select>
+          <label class="tb-btn" title="Tester un PNG local sur la vue A" style="padding:4px 7px;font-size:11px;">+ PNG<input id="fileTexA" type="file" accept="image/*" style="display:none" /></label>
+        </div>
+        <div class="tb-group">
+          <span class="tb-label">Droite (B) :</span>
+          <select id="selVariantB" title="Modèle 3D droite"></select>
+          <select id="selTexB" title="Texture droite"></select>
+          <label class="tb-btn" title="Tester un PNG local sur la vue B" style="padding:4px 7px;font-size:11px;">+ PNG<input id="fileTexB" type="file" accept="image/*" style="display:none" /></label>
+        </div>
+        <div class="tb-sep"></div>
+        <div class="tb-group" id="modeButtons">
+          <button class="tb-btn active" data-mode="textured">Texturé</button>
+          <button class="tb-btn" data-mode="clay">Argile (Shading)</button>
+          <button class="tb-btn" data-mode="normals">Normales</button>
+        </div>
+        <button id="btnWire" class="tb-btn">Fil de fer</button>
+        <button id="btnBlackAlpha" class="tb-btn" title="Rendre le fond noir transparent (utile pour les arbres/feuillages)">Noir = transparent</button>
+        <div class="tb-sep"></div>
+        <button id="btnLayout" class="tb-btn" title="Basculer entre Côte à côte et Superposé avec curseur">Superposé (Curseur)</button>
+        <button id="btnSync" class="tb-btn active">Caméras liées</button>
+        <button id="btnAutoRot" class="tb-btn">Rotation</button>
+        <button id="btnReset" class="tb-btn">Reset caméra</button>
+      </div>
+
+      <div id="viewports" class="viewports">
+        <div id="vpA" class="vp">
+          <canvas id="canvasA"></canvas>
+          <div class="vp-badge">
+            <div class="title" id="badgeTitleA">Original</div>
+            <div class="sub" id="badgeSubA">—</div>
+          </div>
+          <div class="vp-hint">Glisser : orbite · Shift+glisser / clic droit : déplacer · Molette : zoom</div>
+        </div>
+        <div id="vpB" class="vp">
+          <canvas id="canvasB"></canvas>
+          <div class="vp-badge">
+            <div class="title" id="badgeTitleB">Amélioré</div>
+            <div class="sub" id="badgeSubB">—</div>
+          </div>
+        </div>
+        <div id="splitHandle" class="split-handle" title="Glisser pour comparer A / B"></div>
+      </div>
+
+      <div class="game-path">
+        <span id="gamePathText">—</span>
+        <span>MDX v800 · WC3 1.31.1 · WebGL local</span>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  // Minimal 4x4 matrix helpers (column-major)
+  function mat4Identity() {
+    return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  }
+  function mat4Perspective(fovRad, aspect, near, far) {
+    const f = 1 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    const out = new Float32Array(16);
+    out[0] = f / aspect;
+    out[5] = f;
+    out[10] = (far + near) * nf;
+    out[11] = -1;
+    out[14] = (2 * far * near) * nf;
+    return out;
+  }
+  function mat4LookAt(eye, target, up) {
+    let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+    let len = Math.hypot(zx, zy, zz) || 1;
+    zx /= len; zy /= len; zz /= len;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    len = Math.hypot(xx, xy, xz) || 1;
+    xx /= len; xy /= len; xz /= len;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx*eye[0] + xy*eye[1] + xz*eye[2]),
+      -(yx*eye[0] + yy*eye[1] + yz*eye[2]),
+      -(zx*eye[0] + zy*eye[1] + zz*eye[2]),
+      1
+    ]);
+  }
+
+  const VS_SRC = `
+    attribute vec3 aPos;
+    attribute vec3 aNorm;
+    attribute vec2 aUv;
+    uniform mat4 uProj;
+    uniform mat4 uView;
+    varying vec3 vNorm;
+    varying vec2 vUv;
+    void main() {
+      // WC3 is Z-up, viewer is Y-up: (x, y, z) -> (x, z, -y)
+      vec3 p = vec3(aPos.x, aPos.z, -aPos.y);
+      vec3 n = vec3(aNorm.x, aNorm.z, -aNorm.y);
+      vNorm = normalize(n);
+      vUv = aUv;
+      gl_Position = uProj * uView * vec4(p, 1.0);
+    }
+  `;
+
+  const FS_SRC = `
+    precision mediump float;
+    varying vec3 vNorm;
+    varying vec2 vUv;
+    uniform int uMode; // 0=textured, 1=clay, 2=normals, 3=wire
+    uniform sampler2D uTex;
+    uniform int uHasTex;
+    uniform int uIsMain;
+    uniform int uBlackAlpha;
+    uniform vec3 uKeyDir;
+    uniform vec3 uFillDir;
+    uniform vec3 uBaseColor;
+    void main() {
+      if (uMode == 3) {
+        gl_FragColor = vec4(0.83, 0.66, 0.31, 0.92);
+        return;
+      }
+      vec3 n = normalize(gl_FrontFacing ? vNorm : -vNorm);
+      if (uMode == 2) {
+        gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
+        return;
+      }
+      float diff1 = max(dot(n, uKeyDir), 0.0);
+      float diff2 = max(dot(n, uFillDir), 0.0);
+      float hemi = 0.5 + 0.5 * n.y;
+      vec3 viewDir = normalize(vec3(0.0, 0.4, 1.0));
+      vec3 halfV = normalize(uKeyDir + viewDir);
+      float spec = pow(max(dot(n, halfV), 0.0), 28.0) * (uMode == 1 ? 0.30 : 0.14);
+
+      vec3 ambient = mix(vec3(0.16, 0.18, 0.24), vec3(0.42, 0.44, 0.50), hemi);
+      vec3 lighting = ambient + diff1 * vec3(1.0, 0.96, 0.88) * 0.82 + diff2 * vec3(0.55, 0.68, 0.92) * 0.36;
+
+      vec3 albedo = uBaseColor;
+      if (uMode == 0 && uHasTex == 1 && uIsMain == 1) {
+        vec4 texel = texture2D(uTex, vUv);
+        if (texel.a < 0.35) discard;
+        if (uBlackAlpha == 1 && max(texel.r, max(texel.g, texel.b)) < 0.06) discard;
+        albedo = texel.rgb;
+      } else if (uMode == 1) {
+        albedo = vec3(0.76, 0.77, 0.80);
+      }
+      gl_FragColor = vec4(albedo * lighting + vec3(spec), 1.0);
+    }
+  `;
+
+  function compileShader(gl, type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  function createProgram(gl) {
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compileShader(gl, gl.VERTEX_SHADER, VS_SRC));
+    gl.attachShader(prog, compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC));
+    gl.linkProgram(prog);
+    return {
+      prog,
+      aPos: gl.getAttribLocation(prog, 'aPos'),
+      aNorm: gl.getAttribLocation(prog, 'aNorm'),
+      aUv: gl.getAttribLocation(prog, 'aUv'),
+      uProj: gl.getUniformLocation(prog, 'uProj'),
+      uView: gl.getUniformLocation(prog, 'uView'),
+      uMode: gl.getUniformLocation(prog, 'uMode'),
+      uTex: gl.getUniformLocation(prog, 'uTex'),
+      uHasTex: gl.getUniformLocation(prog, 'uHasTex'),
+      uIsMain: gl.getUniformLocation(prog, 'uIsMain'),
+      uBlackAlpha: gl.getUniformLocation(prog, 'uBlackAlpha'),
+      uKeyDir: gl.getUniformLocation(prog, 'uKeyDir'),
+      uFillDir: gl.getUniformLocation(prog, 'uFillDir'),
+      uBaseColor: gl.getUniformLocation(prog, 'uBaseColor'),
+    };
+  }
+
+  function buildWireIndices(triIndices) {
+    const out = new Uint16Array(triIndices.length * 2);
+    for (let i = 0, o = 0; i < triIndices.length; i += 3, o += 6) {
+      const a = triIndices[i], b = triIndices[i+1], c = triIndices[i+2];
+      out[o] = a; out[o+1] = b;
+      out[o+2] = b; out[o+3] = c;
+      out[o+4] = c; out[o+5] = a;
+    }
+    return out;
+  }
+
+  class MeshViewport {
+    constructor(canvas, onCameraChange) {
+      this.canvas = canvas;
+      this.gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+      this.p = createProgram(this.gl);
+      this.hasTex = false;
+      this.tex = this.gl.createTexture();
+      this.geosetBuffers = [];
+      this.cam = { yaw: -0.65, pitch: 0.35, dist: 180, target: [0, 35, 0] };
+      this.onCameraChange = onCameraChange;
+      this._bindInput();
+    }
+
+    _bindInput() {
+      let dragging = false, panning = false, lastX = 0, lastY = 0;
+      this.canvas.addEventListener('contextmenu', e => e.preventDefault());
+      this.canvas.addEventListener('pointerdown', e => {
+        dragging = true;
+        panning = e.button === 2 || e.shiftKey;
+        lastX = e.clientX; lastY = e.clientY;
+        this.canvas.setPointerCapture(e.pointerId);
+      });
+      this.canvas.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        if (panning) {
+          const scale = this.cam.dist * 0.0022;
+          const rightX = Math.cos(this.cam.yaw), rightZ = -Math.sin(this.cam.yaw);
+          this.cam.target[0] -= rightX * dx * scale;
+          this.cam.target[2] -= rightZ * dx * scale;
+          this.cam.target[1] += dy * scale;
+        } else {
+          this.cam.yaw -= dx * 0.008;
+          this.cam.pitch = Math.max(-1.45, Math.min(1.45, this.cam.pitch + dy * 0.008));
+        }
+        this.onCameraChange(this);
+      });
+      const end = () => { dragging = false; };
+      this.canvas.addEventListener('pointerup', end);
+      this.canvas.addEventListener('pointercancel', end);
+      this.canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const factor = Math.exp(e.deltaY * 0.0012);
+        this.cam.dist = Math.max(15, Math.min(2500, this.cam.dist * factor));
+        this.onCameraChange(this);
+      }, { passive: false });
+    }
+
+    setTexture(img) {
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      this.hasTex = true;
+    }
+
+    clearTexture() { this.hasTex = false; }
+
+    setMesh(data) {
+      const gl = this.gl;
+      // Clean old buffers
+      for (const gb of this.geosetBuffers) {
+        gl.deleteBuffer(gb.pos);
+        gl.deleteBuffer(gb.norm);
+        gl.deleteBuffer(gb.uv);
+        gl.deleteBuffer(gb.idx);
+        gl.deleteBuffer(gb.widx);
+      }
+      this.geosetBuffers = data.geosets.map(g => {
+        const pos = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, pos);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.positions), gl.STATIC_DRAW);
+
+        const norm = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, norm);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.normals), gl.STATIC_DRAW);
+
+        const uv = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, uv);
+        const uvArr = g.uvs.length ? g.uvs : new Array(g.vertCount * 2).fill(0);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvArr), gl.STATIC_DRAW);
+
+        const idxArr = new Uint16Array(g.indices);
+        const idx = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxArr, gl.STATIC_DRAW);
+
+        const widxArr = buildWireIndices(g.indices);
+        const widx = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, widx);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, widxArr, gl.STATIC_DRAW);
+
+        return {
+          id: g.id, isMain: g.isMain, isTeam: g.isTeam,
+          pos, norm, uv, idx, widx,
+          idxCount: idxArr.length, wireCount: widxArr.length,
+        };
+      });
+    }
+
+    render(modeName, showWire, visibleSet, blackAlpha) {
+      const gl = this.gl;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
+      if (this.canvas.width !== w || this.canvas.height !== h) {
+        this.canvas.width = w; this.canvas.height = h;
+      }
+      gl.viewport(0, 0, w, h);
+      gl.clearColor(0.065, 0.082, 0.115, 1.0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+
+      if (!this.geosetBuffers.length) return;
+
+      const proj = mat4Perspective(42 * Math.PI / 180, w / h, 1, 6000);
+      const cp = Math.cos(this.cam.pitch);
+      const eye = [
+        this.cam.target[0] + this.cam.dist * cp * Math.sin(this.cam.yaw),
+        this.cam.target[1] + this.cam.dist * Math.sin(this.cam.pitch),
+        this.cam.target[2] + this.cam.dist * cp * Math.cos(this.cam.yaw),
+      ];
+      const view = mat4LookAt(eye, this.cam.target, [0, 1, 0]);
+
+      const p = this.p;
+      gl.useProgram(p.prog);
+      gl.uniformMatrix4fv(p.uProj, false, proj);
+      gl.uniformMatrix4fv(p.uView, false, view);
+      gl.uniform3f(p.uKeyDir, 0.55, 0.72, 0.42);
+      gl.uniform3f(p.uFillDir, -0.65, 0.25, -0.71);
+      gl.uniform1i(p.uHasTex, this.hasTex ? 1 : 0);
+      gl.uniform1i(p.uBlackAlpha, blackAlpha ? 1 : 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.uniform1i(p.uTex, 0);
+
+      const modeInt = modeName === 'clay' ? 1 : (modeName === 'normals' ? 2 : 0);
+
+      for (const gb of this.geosetBuffers) {
+        if (visibleSet && !visibleSet.has(gb.id)) continue;
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, gb.pos);
+        gl.enableVertexAttribArray(p.aPos);
+        gl.vertexAttribPointer(p.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, gb.norm);
+        gl.enableVertexAttribArray(p.aNorm);
+        gl.vertexAttribPointer(p.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, gb.uv);
+        gl.enableVertexAttribArray(p.aUv);
+        gl.vertexAttribPointer(p.aUv, 2, gl.FLOAT, false, 0, 0);
+
+        gl.uniform1i(p.uIsMain, gb.isMain ? 1 : 0);
+        if (gb.isTeam) {
+          gl.uniform3f(p.uBaseColor, 0.14, 0.42, 0.88);
+        } else {
+          gl.uniform3f(p.uBaseColor, 0.52, 0.55, 0.60);
+        }
+        gl.uniform1i(p.uMode, modeInt);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gb.idx);
+        gl.drawElements(gl.TRIANGLES, gb.idxCount, gl.UNSIGNED_SHORT, 0);
+
+        if (showWire) {
+          gl.uniform1i(p.uMode, 3);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gb.widx);
+          gl.drawElements(gl.LINES, gb.wireCount, gl.UNSIGNED_SHORT, 0);
+        }
+      }
+    }
+  }
+
+  // App state
+  let manifest = [];
+  let activeModel = null;
+  let dataCache = new Map();
+  let dataA = null, dataB = null;
+  let visibleGeosets = new Set();
+  let renderMode = 'textured';
+  let showWire = false;
+  let blackAlpha = false;
+  let syncCam = true;
+  let autoRot = false;
+
+  const vpA = new MeshViewport(document.getElementById('canvasA'), src => {
+    if (syncCam) vpB.cam = { yaw: src.cam.yaw, pitch: src.cam.pitch, dist: src.cam.dist, target: [...src.cam.target] };
+  });
+  const vpB = new MeshViewport(document.getElementById('canvasB'), src => {
+    if (syncCam) vpA.cam = { yaw: src.cam.yaw, pitch: src.cam.pitch, dist: src.cam.dist, target: [...src.cam.target] };
+  });
+
+  const elModelList = document.getElementById('modelList');
+  const elSelA = document.getElementById('selVariantA');
+  const elSelB = document.getElementById('selVariantB');
+  const elTexA = document.getElementById('selTexA');
+  const elTexB = document.getElementById('selTexB');
+  const elFileTexA = document.getElementById('fileTexA');
+  const elFileTexB = document.getElementById('fileTexB');
+  const elGeosetList = document.getElementById('geosetList');
+
+  function applyTextureToViewport(vp, url) {
+    if (!url) {
+      vp.clearTexture();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => vp.setTexture(img);
+    img.onerror = () => vp.clearTexture();
+    img.src = url;
+  }
+
+  async function fetchJsonCached(url) {
+    if (dataCache.has(url)) return dataCache.get(url);
+    const res = await fetch(url);
+    const json = await res.json();
+    dataCache.set(url, json);
+    return json;
+  }
+
+  function resetCamera(bounds) {
+    const [cx, cy, cz] = bounds.center; // WC3 Z-up
+    const dist = Math.max(40, bounds.radius * 2.55);
+    const target = [cx, cz, -cy];
+    const cam = { yaw: -0.58, pitch: 0.34, dist, target };
+    vpA.cam = { ...cam, target: [...target] };
+    vpB.cam = { ...cam, target: [...target] };
+  }
+
+  function updateStats() {
+    if (!dataA || !dataB) return;
+    let vA = 0, tA = 0, vB = 0, tB = 0;
+    for (const g of dataA.geosets) if (visibleGeosets.has(g.id)) { vA += g.vertCount; tA += g.triCount; }
+    for (const g of dataB.geosets) if (visibleGeosets.has(g.id)) { vB += g.vertCount; tB += g.triCount; }
+    const dv = vB - vA, dt = tB - tA;
+    document.getElementById('statVerts').innerHTML = `${vA} → ${vB}` + (dv ? `<span class="delta">+${dv}</span>` : '');
+    document.getElementById('statTris').innerHTML = `${tA} → ${tB}` + (dt ? `<span class="delta">+${dt}</span>` : '');
+    document.getElementById('statGeos').textContent = `${visibleGeosets.size} / ${dataA.geosetCount}`;
+
+    const optA = elSelA.options[elSelA.selectedIndex];
+    const optB = elSelB.options[elSelB.selectedIndex];
+    const texOptA = elTexA.options[elTexA.selectedIndex];
+    const texOptB = elTexB.options[elTexB.selectedIndex];
+    document.getElementById('badgeTitleA').textContent = optA ? optA.text : 'A';
+    document.getElementById('badgeSubA').textContent = `${vA} sommets · ${tA} tris` + (texOptA ? ` · ${texOptA.text}` : '');
+    document.getElementById('badgeTitleB').textContent = optB ? optB.text : 'B';
+    document.getElementById('badgeSubB').textContent = `${vB} sommets · ${tB} tris` + (texOptB ? ` · ${texOptB.text}` : '');
+  }
+
+  function buildGeosetList() {
+    elGeosetList.innerHTML = '';
+    for (const g of dataA.geosets) {
+      const row = document.createElement('label');
+      row.className = 'geo-row';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = visibleGeosets.has(g.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) visibleGeosets.add(g.id);
+        else visibleGeosets.delete(g.id);
+        updateStats();
+      });
+      const lbl = document.createElement('span');
+      const tag = g.isMain ? '★ ' : (g.isTeam ? '◆ ' : '');
+      lbl.textContent = `${tag}Geoset ${g.id}`;
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = `${g.triCount}t`;
+      row.append(cb, lbl, meta);
+      elGeosetList.appendChild(row);
+    }
+  }
+
+  function setGeoFilterActive(which) {
+    document.getElementById('btnGeoAll').classList.toggle('active', which === 'all');
+    document.getElementById('btnGeoMain').classList.toggle('active', which === 'main');
+    document.getElementById('btnGeoNone').classList.toggle('active', which === 'none');
+  }
+
+  async function loadVariants(shouldResetCam) {
+    const urlA = elSelA.value;
+    const urlB = elSelB.value;
+    [dataA, dataB] = await Promise.all([fetchJsonCached(urlA), fetchJsonCached(urlB)]);
+    vpA.setMesh(dataA);
+    vpB.setMesh(dataB);
+    if (shouldResetCam) {
+      const mainGeos = dataA.geosets.filter(g => g.isMain);
+      if (mainGeos.length) {
+        visibleGeosets = new Set(mainGeos.map(g => g.id));
+        setGeoFilterActive('main');
+      } else {
+        visibleGeosets = new Set(dataA.geosets.map(g => g.id));
+        setGeoFilterActive('all');
+      }
+      buildGeosetList();
+      resetCamera(dataA.bounds);
+    }
+    updateStats();
+  }
+
+  async function selectModel(model) {
+    activeModel = model;
+    for (const el of elModelList.children) {
+      el.classList.toggle('active', el.dataset.id === model.id);
+    }
+    document.getElementById('gamePathText').textContent = model.gamePath;
+
+    elSelA.innerHTML = '';
+    elSelB.innerHTML = '';
+    for (const v of model.variants) {
+      const o1 = document.createElement('option');
+      o1.value = v.url; o1.textContent = v.label;
+      elSelA.appendChild(o1);
+      const o2 = document.createElement('option');
+      o2.value = v.url; o2.textContent = v.label;
+      elSelB.appendChild(o2);
+    }
+    elSelA.selectedIndex = 0;
+    const defIdx = model.defaultVariant
+      ? model.variants.findIndex(v => v.key === model.defaultVariant)
+      : -1;
+    elSelB.selectedIndex = defIdx >= 0 ? defIdx : model.variants.length - 1;
+
+    blackAlpha = Boolean(model.blackTransparent);
+    const elBlackBtn = document.getElementById('btnBlackAlpha');
+    if (elBlackBtn) elBlackBtn.classList.toggle('active', blackAlpha);
+
+    // Populate textures A & B
+    const texList = model.textures && model.textures.length
+      ? model.textures
+      : (model.texture ? [{ key: 'default', label: 'Texture', url: model.texture }] : []);
+    elTexA.innerHTML = '';
+    elTexB.innerHTML = '';
+    for (const t of texList) {
+      const t1 = document.createElement('option');
+      t1.value = t.url; t1.textContent = t.label;
+      elTexA.appendChild(t1);
+      const t2 = document.createElement('option');
+      t2.value = t.url; t2.textContent = t.label;
+      elTexB.appendChild(t2);
+    }
+    elTexA.selectedIndex = 0;
+    elTexB.selectedIndex = texList.length > 1 ? 1 : 0;
+    applyTextureToViewport(vpA, elTexA.value);
+    applyTextureToViewport(vpB, elTexB.value);
+
+    await loadVariants(true);
+  }
+
+  // Controls
+  elSelA.addEventListener('change', () => loadVariants(false));
+  elSelB.addEventListener('change', () => loadVariants(false));
+  elTexA.addEventListener('change', () => { applyTextureToViewport(vpA, elTexA.value); updateStats(); });
+  elTexB.addEventListener('change', () => { applyTextureToViewport(vpB, elTexB.value); updateStats(); });
+
+  function handleLocalTexUpload(input, selectEl, vp) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const objUrl = URL.createObjectURL(file);
+    const opt = document.createElement('option');
+    opt.value = objUrl;
+    opt.textContent = `Local: ${file.name}`;
+    selectEl.appendChild(opt);
+    selectEl.value = objUrl;
+    applyTextureToViewport(vp, objUrl);
+    updateStats();
+    input.value = '';
+  }
+  elFileTexA.addEventListener('change', () => handleLocalTexUpload(elFileTexA, elTexA, vpA));
+  elFileTexB.addEventListener('change', () => handleLocalTexUpload(elFileTexB, elTexB, vpB));
+
+  document.querySelectorAll('#modeButtons .tb-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#modeButtons .tb-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMode = btn.dataset.mode;
+    });
+  });
+
+  const btnWire = document.getElementById('btnWire');
+  btnWire.addEventListener('click', () => {
+    showWire = !showWire;
+    btnWire.classList.toggle('active', showWire);
+  });
+
+  const btnBlackAlpha = document.getElementById('btnBlackAlpha');
+  btnBlackAlpha.addEventListener('click', () => {
+    blackAlpha = !blackAlpha;
+    btnBlackAlpha.classList.toggle('active', blackAlpha);
+  });
+
+  const btnSync = document.getElementById('btnSync');
+  btnSync.addEventListener('click', () => {
+    syncCam = !syncCam;
+    btnSync.classList.toggle('active', syncCam);
+  });
+
+  // Split-screen overlay slider
+  const elViewports = document.getElementById('viewports');
+  const elVpB = document.getElementById('vpB');
+  const elSplitHandle = document.getElementById('splitHandle');
+  const btnLayout = document.getElementById('btnLayout');
+  let splitMode = false;
+  let splitPct = 50;
+
+  function applySplitClip() {
+    if (splitMode) {
+      elVpB.style.clipPath = `inset(0 0 0 ${splitPct}%)`;
+      elSplitHandle.style.left = `${splitPct}%`;
+    } else {
+      elVpB.style.clipPath = '';
+    }
+  }
+
+  btnLayout.addEventListener('click', () => {
+    splitMode = !splitMode;
+    elViewports.classList.toggle('split-mode', splitMode);
+    btnLayout.classList.toggle('active', splitMode);
+    btnLayout.textContent = splitMode ? 'Côte à côte' : 'Superposé (Curseur)';
+    if (splitMode) {
+      // Force cameras synced when overlaying so A & B match pixel-for-pixel
+      syncCam = true;
+      btnSync.classList.add('active');
+      vpB.cam = { yaw: vpA.cam.yaw, pitch: vpA.cam.pitch, dist: vpA.cam.dist, target: [...vpA.cam.target] };
+    }
+    applySplitClip();
+  });
+
+  let draggingSplit = false;
+  elSplitHandle.addEventListener('pointerdown', e => {
+    draggingSplit = true;
+    elSplitHandle.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+  });
+  elSplitHandle.addEventListener('pointermove', e => {
+    if (!draggingSplit) return;
+    const rect = elViewports.getBoundingClientRect();
+    splitPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    applySplitClip();
+  });
+  elSplitHandle.addEventListener('pointerup', () => { draggingSplit = false; });
+  elSplitHandle.addEventListener('pointercancel', () => { draggingSplit = false; });
+
+  const btnAutoRot = document.getElementById('btnAutoRot');
+  btnAutoRot.addEventListener('click', () => {
+    autoRot = !autoRot;
+    btnAutoRot.classList.toggle('active', autoRot);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (dataA) resetCamera(dataA.bounds);
+  });
+
+  document.getElementById('btnGeoAll').addEventListener('click', () => {
+    if (!dataA) return;
+    visibleGeosets = new Set(dataA.geosets.map(g => g.id));
+    setGeoFilterActive('all');
+    buildGeosetList(); updateStats();
+  });
+  document.getElementById('btnGeoMain').addEventListener('click', () => {
+    if (!dataA) return;
+    visibleGeosets = new Set(dataA.geosets.filter(g => g.isMain).map(g => g.id));
+    setGeoFilterActive('main');
+    buildGeosetList(); updateStats();
+  });
+  document.getElementById('btnGeoNone').addEventListener('click', () => {
+    visibleGeosets = new Set();
+    setGeoFilterActive('none');
+    buildGeosetList(); updateStats();
+  });
+
+  let lastTs = 0;
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+    lastTs = ts;
+    if (autoRot) {
+      vpA.cam.yaw += dt * 0.6;
+      if (syncCam) vpB.cam.yaw = vpA.cam.yaw;
+      else vpB.cam.yaw += dt * 0.6;
+    }
+    vpA.render(renderMode, showWire, visibleGeosets, blackAlpha);
+    vpB.render(renderMode, showWire, visibleGeosets, blackAlpha);
+    requestAnimationFrame(tick);
+  }
+
+  async function init() {
+    const res = await fetch('/models/manifest.json');
+    manifest = await res.json();
+    elModelList.innerHTML = '';
+    for (const m of manifest) {
+      const btn = document.createElement('button');
+      btn.className = 'model-item';
+      btn.dataset.id = m.id;
+      btn.innerHTML = `<div class="name">${m.label}</div><div class="cat">${m.category}</div>`;
+      btn.addEventListener('click', () => selectModel(m));
+      elModelList.appendChild(btn);
+    }
+    if (manifest.length) await selectModel(manifest[0]);
+    requestAnimationFrame(tick);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

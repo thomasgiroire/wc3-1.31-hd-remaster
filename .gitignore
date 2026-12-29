@@ -1,0 +1,77 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+wc3_m1_venv/
+
+# Secrets / Keys / Private (NEVER commit)
+key/
+*.key
+*.pem
+
+# Large Archives, Installers & Torrents
+*.zip
+*.7z
+*.rar
+*.tar.gz
+*.torrent
+
+# Game Binaries, Libraries & Proprietary Assets
+*.exe
+*.dll
+*.dylib
+*.dylib.orig
+*.so
+*.mpq
+*.w3m
+*.w3x
+*.blp
+*.dds
+*.tga
+*.mdx
+*.mdl
+
+# AI Models & Weights
+*.pth
+*.pt
+*.onnx
+*.safetensors
+*.bin
+
+# Large Generated Texture Packs & Media
+HD_Mods/*/
+!HD_Mods/
+AI_Upscale_Tools/extracted_blp/
+AI_Upscale_Tools/upscaled_*/
+AI_Upscale_Tools/review/pairs/
+AI_Upscale_Tools/refs/artworks/
+AI_Upscale_Tools/refs/art_of_warcraft/
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# Local Tools & Runtime Queues
+Installer_frFR/
+MPQEditor/
+WC3LanguagePatcher/
+mqtt/
+mqtt_scripts/
+mqtt_config.json
+HANDOFF.md
+MQTT_ARCHITECTURE.md
+agent.md
+AI_Upscale_Tools/m1_mqtt_worker.py
+AI_Upscale_Tools/win_mqtt_client.py
+AI_Upscale_Tools/*_test.py
+AI_Upscale_Tools/m1_bench_*.py
+AI_Upscale_Tools/m1_upscale_*.py
+queue/

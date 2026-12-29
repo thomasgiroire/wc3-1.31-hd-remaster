@@ -1,0 +1,162 @@
+{
+  "test_sample": {
+    "id": "test_sample",
+    "status": "approved",
+    "comment": "c'est parfait la texture est top",
+    "updatedAt": "2026-12-19T13:18:10.523Z"
+  },
+  "ashentree": {
+    "id": "ashentree",
+    "status": "approved",
+    "comment": "le meilleur reste le ultrasharp pour l'arbre",
+    "updatedAt": "2026-12-22T17:57:14.041Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "footman": {
+    "id": "footman",
+    "status": "approved",
+    "comment": "les cavity modifient la couleur de la peau et barbe bleu vers un brun et blond plus cohérent , avec une préf pour le cavitymed qui semble plus précis. à tester sur un modèle trois pour comparé avec la texture d'origine",
+    "updatedAt": "2026-12-29T17:48:02.934Z",
+    "selectedVariant": "cavitymed"
+  },
+  "acolyte": {
+    "id": "acolyte",
+    "status": "approved",
+    "comment": "le skindetail est très bien ici, le sdtextdat2 améliore la nette au profit d'un effet plus aquarelle",
+    "updatedAt": "2026-12-21T18:06:23.393Z",
+    "selectedVariant": "m1sdtexdat2"
+  },
+  "grunt": {
+    "id": "grunt",
+    "status": "approved",
+    "comment": "sdusv2lite reste le meilleur ici, plus de détail sur les ppil de l'orc",
+    "updatedAt": "2026-12-22T18:06:20.859Z",
+    "selectedVariant": "m1sdusv2lite"
+  },
+  "sentinel": {
+    "id": "sentinel",
+    "status": "approved",
+    "comment": "sdusv2lite est le mieu, comme l'orc plus de détail sur la peau les piols, cheveux",
+    "updatedAt": "2026-12-22T18:07:21.675Z",
+    "selectedVariant": "m1sdusv2lite"
+  },
+  "altarofkings": {
+    "id": "altarofkings",
+    "status": "approved",
+    "comment": "Le cavitymed est mieux que le sdusv2",
+    "updatedAt": "2026-12-29T17:42:33.962Z",
+    "selectedVariant": "cavitymed"
+  },
+  "ashengrass": {
+    "id": "ashengrass",
+    "status": "approved",
+    "comment": "le usv2lite est propre pour l'herbe, les cavity ajoute des artefactes",
+    "updatedAt": "2026-12-29T17:43:50.978Z",
+    "selectedVariant": "m1usv2lite"
+  },
+  "cavebrick": {
+    "id": "cavebrick",
+    "status": "approved",
+    "comment": "sdnomo 8K fait un peu mieux que nomo 8Kdat, mais le sdtexdat2 me parais plus net avec le lissage qu'il pose",
+    "updatedAt": "2026-12-22T18:03:03.291Z",
+    "selectedVariant": "m1sdtexdat2"
+  },
+  "ashenrocks": {
+    "id": "ashenrocks",
+    "status": "approved",
+    "comment": "USV2lite reste le mieux, texdat2 est bien aussi mais avec l'effet aquarelle",
+    "updatedAt": "2026-12-22T17:55:06.366Z",
+    "selectedVariant": "m1usv2lite"
+  },
+  "btnacolyte": {
+    "id": "btnacolyte",
+    "status": "approved",
+    "comment": "Stextdat2 est parfait",
+    "updatedAt": "2026-12-22T17:58:18.884Z",
+    "selectedVariant": "m1sdtexdat2"
+  },
+  "cathedral": {
+    "id": "cathedral",
+    "status": "approved",
+    "comment": "Sdtexdat2 élémine les artefact de usv2lite",
+    "updatedAt": "2026-12-22T18:01:17.140Z",
+    "selectedVariant": "m1sdtexdat2"
+  },
+  "lordaeronsky": {
+    "id": "lordaeronsky",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-21T08:59:40.029Z",
+    "selectedVariant": "m1sdusv2lite"
+  },
+  "rootsbuild": {
+    "id": "rootsbuild",
+    "status": "approved",
+    "comment": "textdat2 fait toujours un résultat propre mais avec un aplat style dessin, je me demande si ce n'est pas un choix global à faire ; dessin ou photo réaliste. le sdusv2lite apporte de la texture et très bonne netteté",
+    "updatedAt": "2026-12-21T09:02:46.251Z",
+    "selectedVariant": "m1sdusv2lite"
+  },
+  "uigold": {
+    "id": "uigold",
+    "status": "approved",
+    "comment": "sdusv2lite était bien mais le illustdat2 est plus net . ils échouent tous à traiter correctement l'effet d'ombre sus la pièce",
+    "updatedAt": "2026-12-22T18:09:54.737Z",
+    "selectedVariant": "m1illustdat2"
+  },
+  "fx_elwynnpoppy2skin": {
+    "id": "fx_elwynnpoppy2skin",
+    "status": "approved",
+    "comment": "top !",
+    "updatedAt": "2026-12-29T18:13:58.515Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_grasstuft": {
+    "id": "fx_grasstuft",
+    "status": "approved",
+    "comment": "bien",
+    "updatedAt": "2026-12-29T18:14:08.156Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_human_upgrade_armor": {
+    "id": "fx_human_upgrade_armor",
+    "status": "approved",
+    "comment": "top !",
+    "updatedAt": "2026-12-29T18:14:19.815Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_humancursor": {
+    "id": "fx_humancursor",
+    "status": "approved",
+    "comment": "top",
+    "updatedAt": "2026-12-29T18:14:34.760Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_infocard_banshee": {
+    "id": "fx_infocard_banshee",
+    "status": "approved",
+    "comment": "impressionnant",
+    "updatedAt": "2026-12-29T18:14:49.765Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_infocard_gold": {
+    "id": "fx_infocard_gold",
+    "status": "approved",
+    "comment": "top top top",
+    "updatedAt": "2026-12-29T18:14:58.342Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_infocard_sorceress": {
+    "id": "fx_infocard_sorceress",
+    "status": "approved",
+    "comment": "parfait",
+    "updatedAt": "2026-12-29T18:15:09.415Z",
+    "selectedVariant": "m1ultrasharp"
+  },
+  "fx_minimap_circleofpower": {
+    "id": "fx_minimap_circleofpower",
+    "status": "approved",
+    "comment": "parfait",
+    "updatedAt": "2026-12-29T18:15:19.973Z",
+    "selectedVariant": "m1ultrasharp"
+  }
+}
