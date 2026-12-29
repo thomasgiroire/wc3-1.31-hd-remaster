@@ -20,11 +20,11 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 1. **Extraction des assets classiques** :
    - **Étape CASC (`CascView`)** : Extraction des `5 810` fichiers `.blp` (~186 Mo) depuis le stockage CASC de **Warcraft III 1.31.1 (`war3.w3mod`)** vers `AI_Upscale_Tools/extracted_blp/`, en conservant l'arborescence (`replaceabletextures/`, `ui/`, `textures/`, `doodads/`, `units/`, `terrainart/`, `buildings/`, `sharedmodels/`, `environment/`).
    - **Décodage `.blp` → `.png`** (`AI_Upscale_Tools/extract_blp_to_png.py`) : Conversion vers `.png` (`5 558` décodés, `252` non supportés journalisés dans `_extract_errors.txt` et laissés en fallback natif).
-2. **Essais et sélection des modèles d'upscale IA** (voir `AI_Upscale_Tools/UPSCALER_SPECIALIZED_DOSSIER.md`) :
-   - *Essais initiaux* (`RealESRGAN`, `NMKD`, `SD 1.5 / SDXL Tile`) : trop lisses ou dérive stylistique par rapport à la direction artistique originale.
-   - *Itération 1 (`m1_batch_ultrasharp.py`)* : `4x-UltraSharp.pth` sur Apple Silicon (MPS) — netteté fidèle et rapide (~42 min pour 5 558 textures).
-   - *Itération 2 (`m1_batch_hybrid_v2.py`)* : Pipeline hybride avec correction alpha (`alpha_fixed=880`).
-   - *Itération 3 (`v3_cavity_relief.py`)* : Ajout de relief/cavité pour accentuer les détails sans sur-contraster.
+2. **Essais, comparaison et annotation des modèles d'upscale IA** (voir `AI_Upscale_Tools/UPSCALER_SPECIALIZED_DOSSIER.md` et `AI_Upscale_Tools/review/`) :
+   - *Essais initiaux* (`RealESRGAN`, `NMKD`, `SD 1.5 / SDXL Tile`) : comparés côte à côte dans l'interface de revue (`review/index.html`) et annotés dans `review/feedback.json` — jugés trop lisses ou sujets à des dérives stylistiques par rapport à la direction artistique originale.
+   - *Itération 1 (`m1_batch_ultrasharp.py`)* : `4x-UltraSharp.pth` sur Apple Silicon (MPS) — retenu après revue pour sa netteté fidèle et sa rapidité (~42 min pour 5 558 textures).
+   - *Itération 2 (`m1_batch_hybrid_v2.py`)* : pipeline hybride construit à partir des retours d'annotation, avec correction du canal alpha (`alpha_fixed=880`).
+   - *Itération 3 (`v3_cavity_relief.py`)* : ajout de relief/cavité validé par comparaison visuelle pour accentuer les détails sans sur-contraster.
 3. **Reconversion BLP1** (`AI_Upscale_Tools/batch_png_to_blp1.py` & `build_v3_blp1_pack.py`) :
    - Redimensionnement puissance de 2, génération de mipmaps et compression BLP1 pour un chargement fluide en jeu.
 4. **Revue visuelle** (`AI_Upscale_Tools/review/`) :
