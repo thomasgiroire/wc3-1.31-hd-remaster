@@ -26,7 +26,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
    - *Itération 2 (`m1_batch_hybrid_v2.py`)* : pipeline hybride construit à partir des retours d'annotation, avec correction du canal alpha (`alpha_fixed=880`).
    - *Itération 3 (`v3_cavity_relief.py`)* : ajout de relief/cavité validé par comparaison visuelle pour accentuer les détails sans sur-contraster.
 
-   **Matrice finale d'upscale par catégorie (`m1_batch_hybrid_v2.py`) :**
+   **Matrice d'upscale IA par catégorie (base V2 `m1_batch_hybrid_v2.py`, puis passe relief V3 `v3_cavity_relief.py`) :**
 
    | Catégorie / Dossier | Pipeline | Modèle(s) utilisé(s) |
    | :--- | :--- | :--- |
