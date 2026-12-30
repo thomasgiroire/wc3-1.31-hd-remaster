@@ -31,28 +31,25 @@ Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » 
 | **Annoter & Valider** | Statuts (*En attente / Approuvée / Rejetée*), choix de la variante retenue, votes 👍/👎 par variante, commentaires libres persistés dans [`feedback.json`](AI_Upscale_Tools/review/feedback.json) | Construire la **matrice finale hybride par catégorie** à partir de décisions tracées (ex. `m1ultrasharp` pour les arbres, `m1sdusv2lite` pour les unités, `m1sdtexdat2` pour la pierre, `m1illustdat2` pour l'UI, `cavitymed` sur les reliefs). |
 | **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision de maillage (`PN + Taubin fort ×4`) directement sur les modèles du jeu avant déploiement. |
 
-### Démonstration animée — Comparateur à curseur (Original vs Upscale IA)
+### Démonstration animée — Comparateur à curseur & Annotations (`textures.html`)
+
+Balayage avant/après sur `footman` (*Original 256×256* vs *Cavitymed 1024×1024 ×4*) avec choix des variantes gauche/droite, badge de statut, sélection de la variante retenue et commentaire sauvegardé dans `feedback.json`.
 
 ![Démonstration animée du curseur avant/après sur la texture Footman](docs/media/demo_textures_slider.gif)
 
 ### Captures d'écran des modules
 
-#### 1. Comparateur de textures & Annotations (`textures.html`)
-Mode **Curseur (Split)** sur `footman` (*Original 256×256* vs *Cavitymed 1024×1024 ×4*) : choix des variantes gauche/droite, badge de statut, sélection de la variante retenue, commentaire sauvegardé en direct dans `feedback.json` et suivi de l'avancement dans la barre latérale.
-
-![Comparateur de textures en mode curseur avec annotation](docs/media/02_textures_split_annotation.png)
-
-#### 2. Benchmark multi-variantes en mode Mosaïque (`textures.html`)
+#### 1. Benchmark multi-variantes en mode Mosaïque (`textures.html`)
 Affichage simultané des **13 variantes** générées pour une même texture avec **votes 👍/👎**, **mélange aléatoire** et **mode aveugle** pour éviter les biais lors de la sélection des modèles.
 
 ![Vue Mosaïque multi-variantes avec votes et mode aveugle](docs/media/03_textures_mosaic.png)
 
-#### 3. Comparateur 3D MDX WebGL (`models3d.html`)
+#### 2. Comparateur 3D MDX WebGL (`models3d.html`)
 Inspection côte à côte avec **caméras liées**, affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider les modèles HD (`PN + Taubin fort ×4` + texture *HD Hybride V2*).
 
 ![Comparateur 3D MDX côte à côte sur le modèle Footman](docs/media/04_models3d_compare.png)
 
-#### 4. Comparateur des Cinématiques HD (`movies.html`)
+#### 3. Comparateur des Cinématiques HD (`movies.html`)
 Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en mode **Lecture vidéo** ou **Images clés** (ici `humaned.avi` à la position 15%), avec bascule rapide entre *Original*, *MPS HD*, *ClearReality*, *PBRify SPAN*, *UltraSharp* et *Reforged*.
 
 ![Comparateur avant/après des cinématiques HD en mode Images clés](docs/media/05_movies_compare.png)
