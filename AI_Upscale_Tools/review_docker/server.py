@@ -53,6 +53,10 @@ VARIANT_LABELS = {
     "m1sdtexdat2": "M1 SkinDetail+TexDAT2",
     "m1sdusv2": "M1 SkinDetail+USv2 (DAT2)",
     "m1sdnomos8k": "M1 SkinDetail+Nomos8kDAT",
+    "hdactuel": "HD actuel (lissé)",
+    "varagrain": "Var A — Grain d'origine",
+    "varbequilibre": "Var B — Équilibré",
+    "varctexture": "Var C — Texturé+",
 }
 
 

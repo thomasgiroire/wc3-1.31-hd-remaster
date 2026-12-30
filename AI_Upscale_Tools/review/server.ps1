@@ -1,4 +1,4 @@
-param(
+﻿param(
     [int]$Port = 8787,
     [switch]$OpenBrowser
 )
@@ -85,7 +85,11 @@ function Get-VariantInfo {
         'original'   { return @{ key = 'original';   label = 'Original';    order = 0 } }
         'upscaled'   { return @{ key = 'upscaled';   label = 'Nano Banana'; order = 1 } }
         'nanobanana' { return @{ key = 'nanobanana'; label = 'Nano Banana'; order = 2 } }
-        'classic'    { return @{ key = 'classic';    label = 'Classic';     order = 3 } }
+        'classic'       { return @{ key = 'classic';       label = 'Classic';                    order = 3 } }
+        'hdactuel'      { return @{ key = 'hdactuel';      label = 'HD actuel (lissé)';          order = 4 } }
+        'varagrain'     { return @{ key = 'varagrain';     label = "Var A — Grain d'origine";    order = 5 } }
+        'varbequilibre' { return @{ key = 'varbequilibre'; label = 'Var B — Équilibré';          order = 6 } }
+        'varctexture'   { return @{ key = 'varctexture';   label = 'Var C — Texturé+';           order = 7 } }
         default {
             $pretty = ($k -replace '[-_]+', ' ').Trim()
             if ([string]::IsNullOrWhiteSpace($pretty)) {
