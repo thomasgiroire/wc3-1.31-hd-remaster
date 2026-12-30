@@ -16,7 +16,50 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ---
 
-## 2. Web App de revue HD (tester, comparer, annoter)
+## 2. Comparaison Avant / Après (en jeu)
+
+Comparaison directe sur une même scène en jeu entre **Warcraft III 1.31.1 Original (SD)** et le pack complet **Remaster HD** (`Custom_AI_HybridV3_Relief` + `Custom_3D_HybridV2` + `Custom_FX_Particles`).
+
+### Vue d'ensemble
+
+| Avant — Original SD (`1.31.1`) | Après — Remaster HD (`V3 + 3D V2 + FX`) |
+| :---: | :---: |
+| [![Warcraft III 1.31.1 Original SD en jeu](docs/media/ingame_before_sd.jpg)](docs/media/ingame_before_sd.jpg) | [![Warcraft III 1.31.1 Remaster HD en jeu](docs/media/ingame_after_hd.jpg)](docs/media/ingame_after_hd.jpg) |
+
+*(Cliquez sur une capture pour l'ouvrir en pleine résolution `1600×900`.)*
+
+### Zooms comparatifs (éléments alignés)
+
+Chaque planche met côte à côte la même zone recalée (à gauche **Original SD**, à droite **Remaster HD**) sans double rééchantillonnage pour une comparaison fidèle.
+
+#### Hôtel de ville & Cour (`buildings/` + `terrainart/`)
+Netteté de la maçonnerie, de l'horloge, des tuiles, du bois, des pierres d'enceinte et de la forêt en arrière-plan.
+
+![Comparaison Avant/Après zoomée sur l'Hôtel de ville et la cour](docs/media/compare_zoom_townhall.png)
+
+#### Caserne & Forêt (`buildings/` + `doodads/`)
+Détails des pierres, des bannières, des portes en bois et des troncs/feuillages (`4x-UltraSharp` sur les arbres).
+
+![Comparaison Avant/Après zoomée sur la Caserne et les arbres](docs/media/compare_zoom_barracks.png)
+
+#### Fermes & Terrain (`buildings/` + `terrainart/`)
+Chaume des toits, colombages, pavés au pied des fermes, brins d'herbe et transitions terre/herbe.
+
+![Comparaison Avant/Après zoomée sur les Fermes et le terrain](docs/media/compare_zoom_farms_terrain.png)
+
+#### Unités : Fantassin & Fusilier (`units/` + `Custom_3D_HybridV2`)
+Lissage et finesse des textures d'armures, bouclier, visage/barbe et arme sur les maillages subdivisés (`Sharp-Aware V2`).
+
+![Comparaison Avant/Après zoomée sur le Fantassin et le Fusilier](docs/media/compare_zoom_units.png)
+
+#### Interface, Portrait & Icônes (`ui/`)
+Bordure en pierre du HUD, portrait du *Fusilier* et icônes de dégâts/armure (`4x IllustrationJaNai_V1_DAT2_190k`).
+
+![Comparaison Avant/Après zoomée sur l'interface et le portrait du Fusilier](docs/media/compare_zoom_ui.png)
+
+---
+
+## 3. Web App de revue HD (tester, comparer, annoter)
 
 Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » en jeu, le projet inclut une application web dédiée ([`AI_Upscale_Tools/review/`](AI_Upscale_Tools/review/)) servie en local ou via Docker sur Synology NAS ([`AI_Upscale_Tools/review_docker/`](AI_Upscale_Tools/review_docker/)).
 
@@ -65,7 +108,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
 ---
 
-## 3. Processus itératif (REX)
+## 4. Processus itératif (REX)
 
 1. **Extraction des assets classiques** :
    - **Étape CASC (`CascView`)** : Extraction des `5 810` fichiers `.blp` (~186 Mo) depuis le stockage CASC de **Warcraft III 1.31.1 (`war3.w3mod`)** vers `AI_Upscale_Tools/extracted_blp/`, en conservant l'arborescence (`replaceabletextures/`, `ui/`, `textures/`, `doodads/`, `units/`, `terrainart/`, `buildings/`, `sharedmodels/`, `environment/`).
@@ -93,7 +136,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
 ---
 
-## 4. Patch VF (`frFR`) sur une installation EN (`enUS`)
+## 5. Patch VF (`frFR`) sur une installation EN (`enUS`)
 
 1. Partir d'une installation propre de **Warcraft III 1.31.1 (`enUS`)**.
 2. Récupérer les fichiers de langue française depuis une installation/CD-ROM classique **`frFR`** (ex. version `1.27a/1.27b frFR`).
@@ -102,7 +145,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
 ---
 
-## 5. Installation & Compatibilité macOS (`1.31.1`)
+## 6. Installation & Compatibilité macOS (`1.31.1`)
 
 1. **Installation** : Utiliser le client **Warcraft III 1.31.1 Mac** et placer les mods dans `war3.w3mod/`.
 2. **Désactivation rapide des mods** : `./HD_Mods/remove_wc3_mods_mac.sh`.
@@ -112,7 +155,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
 ---
 
-## 6. Scripts conservés (re-run)
+## 7. Scripts conservés (re-run)
 
 - `AI_Upscale_Tools/extract_blp_to_png.py` — Extraction `.blp` → `.png`
 - `AI_Upscale_Tools/m1_batch_ultrasharp.py` — Upscale `4x-UltraSharp` (MPS)
@@ -126,7 +169,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
 ---
 
-## 7. Reproduire sur une autre machine (pas à pas)
+## 8. Reproduire sur une autre machine (pas à pas)
 
 1. **Cloner le dépôt et préparer le jeu** :
    ```bash

@@ -69,6 +69,7 @@ AI_Upscale_Tools/refs/art_of_warcraft/
 !docs/
 !docs/media/
 !docs/media/*.png
+!docs/media/*.jpg
 !docs/media/*.gif
 
 # Local Tools & Runtime Queues
