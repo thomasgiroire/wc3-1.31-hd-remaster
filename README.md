@@ -74,18 +74,12 @@ Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » 
 | **Annoter & Valider** | Statuts (*En attente / Approuvée / Rejetée*), choix de la variante retenue, votes 👍/👎 par variante, commentaires libres persistés dans [`feedback.json`](AI_Upscale_Tools/review/feedback.json) | Construire la **matrice finale hybride par catégorie** à partir de décisions tracées (ex. `m1ultrasharp` pour les arbres, `m1sdusv2lite` pour les unités, `m1sdtexdat2` pour la pierre, `m1illustdat2` pour l'UI, `cavitymed` sur les reliefs). |
 | **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision de maillage (**`Sharp-Aware V2`**) directement sur les modèles du jeu avant déploiement. |
 
-### Démonstration animée — Comparateur à curseur & Annotations (`textures.html`)
-
-Balayage avant/après sur `footman` (*Original 256×256* vs *Cavitymed 1024×1024 ×4*) avec choix des variantes gauche/droite, badge de statut, sélection de la variante retenue et commentaire sauvegardé dans `feedback.json`.
-
-![Démonstration animée du curseur avant/après sur la texture Footman](docs/media/demo_textures_slider.gif)
-
 ### Captures d'écran des modules
 
 #### 1. Benchmark multi-variantes en mode Mosaïque (`textures.html`)
 Affichage simultané des **13 variantes** générées pour une même texture avec **votes 👍/👎**, **mélange aléatoire** et **mode aveugle** pour éviter les biais lors de la sélection des modèles.
 
-![Vue Mosaïque multi-variantes avec votes et mode aveugle](docs/media/03_textures_mosaic.png)
+![Démonstration animée du curseur avant/après sur la texture Footman](docs/media/demo_textures_slider.gif)
 
 #### 2. Comparateur 3D MDX WebGL — Superposé & Fil de fer (`models3d.html`)
 Inspection en mode **Superposé (Curseur)** avec **fil de fer actif** et **caméras liées** : affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider directement le modèle retenu par défaut **`Sharp-Aware V2`** + texture *HD Hybride V2*.
