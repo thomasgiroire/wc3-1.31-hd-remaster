@@ -16,7 +16,59 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ---
 
-## 2. Processus itératif (REX)
+## 2. Web App de revue HD (tester, comparer, annoter)
+
+Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » en jeu, le projet inclut une application web dédiée ([`AI_Upscale_Tools/review/`](AI_Upscale_Tools/review/)) servie en local ou via Docker sur Synology NAS ([`AI_Upscale_Tools/review_docker/`](AI_Upscale_Tools/review_docker/)).
+
+![Page d'accueil de la Web App de revue HD](docs/media/01_hub.png)
+
+### Ce que l'outil a permis de faire
+
+| Axe | Fonctions clés | Apport concret dans le REX |
+| :--- | :--- | :--- |
+| **Tester** | Chargement automatique de toutes les variantes générées (`pairs/`, modèles 3D, images clés et vidéos HD) | Enchaîner jusqu'à **13–16 variantes** sur une même texture (`footman`, `lordsdirt`, `lordsgrass`) et comparer **5 pipelines** de cinématiques (`PBRify SPAN`, `ClearReality`, `UltraSharp`, `MPS HD`, `Reforged`). |
+| **Comparer** | Modes **Curseur (Split)**, **Côte à côte**, **Mosaïque**, **Zoom 100–400%**, **Plein écran**, **Mode aveugle** & **Mélange aléatoire**, fond damier/noir/gris pour vérifier l'alpha | Identifier finement les artefacts, la préservation de l'alpha, les dérives de couleur (ex. peau/barbe du *Footman*) et le compromis netteté vs effet aquarelle. |
+| **Annoter & Valider** | Statuts (*En attente / Approuvée / Rejetée*), choix de la variante retenue, votes 👍/👎 par variante, commentaires libres persistés dans [`feedback.json`](AI_Upscale_Tools/review/feedback.json) | Construire la **matrice finale hybride par catégorie** à partir de décisions tracées (ex. `m1ultrasharp` pour les arbres, `m1sdusv2lite` pour les unités, `m1sdtexdat2` pour la pierre, `m1illustdat2` pour l'UI, `cavitymed` sur les reliefs). |
+| **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision de maillage (`PN + Taubin fort ×4`) directement sur les modèles du jeu avant déploiement. |
+
+### Démonstration animée — Comparateur à curseur (Original vs Upscale IA)
+
+![Démonstration animée du curseur avant/après sur la texture Footman](docs/media/demo_textures_slider.gif)
+
+### Captures d'écran des modules
+
+#### 1. Comparateur de textures & Annotations (`textures.html`)
+Mode **Curseur (Split)** sur `footman` (*Original 256×256* vs *Cavitymed 1024×1024 ×4*) : choix des variantes gauche/droite, badge de statut, sélection de la variante retenue, commentaire sauvegardé en direct dans `feedback.json` et suivi de l'avancement dans la barre latérale.
+
+![Comparateur de textures en mode curseur avec annotation](docs/media/02_textures_split_annotation.png)
+
+#### 2. Benchmark multi-variantes en mode Mosaïque (`textures.html`)
+Affichage simultané des **13 variantes** générées pour une même texture avec **votes 👍/👎**, **mélange aléatoire** et **mode aveugle** pour éviter les biais lors de la sélection des modèles.
+
+![Vue Mosaïque multi-variantes avec votes et mode aveugle](docs/media/03_textures_mosaic.png)
+
+#### 3. Comparateur 3D MDX WebGL (`models3d.html`)
+Inspection côte à côte avec **caméras liées**, affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider les modèles HD (`PN + Taubin fort ×4` + texture *HD Hybride V2*).
+
+![Comparateur 3D MDX côte à côte sur le modèle Footman](docs/media/04_models3d_compare.png)
+
+#### 4. Comparateur des Cinématiques HD (`movies.html`)
+Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en mode **Lecture vidéo** ou **Images clés** (ici `humaned.avi` à la position 15%), avec bascule rapide entre *Original*, *MPS HD*, *ClearReality*, *PBRify SPAN*, *UltraSharp* et *Reforged*.
+
+![Comparateur avant/après des cinématiques HD en mode Images clés](docs/media/05_movies_compare.png)
+
+### Lancer la Web App
+
+- **En local (Python 3, sans dépendance)** :
+  ```bash
+  REVIEW_DIR=./AI_Upscale_Tools/review PORT=8787 python3 AI_Upscale_Tools/review_docker/server.py
+  ```
+  Puis ouvrir `http://localhost:8787/`.
+- **Via Docker / Synology NAS** : voir [AI_Upscale_Tools/review_docker/README.md](AI_Upscale_Tools/review_docker/README.md).
+
+---
+
+## 3. Processus itératif (REX)
 
 1. **Extraction des assets classiques** :
    - **Étape CASC (`CascView`)** : Extraction des `5 810` fichiers `.blp` (~186 Mo) depuis le stockage CASC de **Warcraft III 1.31.1 (`war3.w3mod`)** vers `AI_Upscale_Tools/extracted_blp/`, en conservant l'arborescence (`replaceabletextures/`, `ui/`, `textures/`, `doodads/`, `units/`, `terrainart/`, `buildings/`, `sharedmodels/`, `environment/`).
@@ -44,7 +96,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ---
 
-## 3. Patch VF (`frFR`) sur une installation EN (`enUS`)
+## 4. Patch VF (`frFR`) sur une installation EN (`enUS`)
 
 1. Partir d'une installation propre de **Warcraft III 1.31.1 (`enUS`)**.
 2. Récupérer les fichiers de langue française depuis une installation/CD-ROM classique **`frFR`** (ex. version `1.27a/1.27b frFR`).
@@ -53,7 +105,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ---
 
-## 4. Installation & Compatibilité macOS (`1.31.1`)
+## 5. Installation & Compatibilité macOS (`1.31.1`)
 
 1. **Installation** : Utiliser le client **Warcraft III 1.31.1 Mac** et placer les mods dans `war3.w3mod/`.
 2. **Désactivation rapide des mods** : `./HD_Mods/remove_wc3_mods_mac.sh`.
@@ -63,7 +115,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ---
 
-## 5. Scripts conservés (re-run)
+## 6. Scripts conservés (re-run)
 
 - `AI_Upscale_Tools/extract_blp_to_png.py` — Extraction `.blp` → `.png`
 - `AI_Upscale_Tools/m1_batch_ultrasharp.py` — Upscale `4x-UltraSharp` (MPS)
@@ -77,7 +129,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ---
 
-## 6. Reproduire sur une autre machine (pas à pas)
+## 7. Reproduire sur une autre machine (pas à pas)
 
 1. **Cloner le dépôt et préparer le jeu** :
    ```bash

@@ -65,6 +65,12 @@ AI_Upscale_Tools/refs/art_of_warcraft/
 *.jpeg
 *.webp
 
+# Showcase screenshots & animated GIF for README
+!docs/
+!docs/media/
+!docs/media/*.png
+!docs/media/*.gif
+
 # Local Tools & Runtime Queues
 Installer_frFR/
 MPQEditor/
