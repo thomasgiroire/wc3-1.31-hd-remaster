@@ -44,10 +44,10 @@ Affichage simultané des **13 variantes** générées pour une même texture ave
 
 ![Vue Mosaïque multi-variantes avec votes et mode aveugle](docs/media/03_textures_mosaic.png)
 
-#### 2. Comparateur 3D MDX WebGL (`models3d.html`)
-Inspection côte à côte avec **caméras liées**, affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider les modèles HD (`PN + Taubin fort ×4` + texture *HD Hybride V2*).
+#### 2. Comparateur 3D MDX WebGL — Superposé & Fil de fer (`models3d.html`)
+Inspection en mode **Superposé (Curseur)** avec **fil de fer actif** et **caméras liées** : affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider directement la subdivision `PN + Taubin fort ×4` + texture *HD Hybride V2*.
 
-![Comparateur 3D MDX côte à côte sur le modèle Footman](docs/media/04_models3d_compare.png)
+![Comparateur 3D MDX animé en mode superposé avec fil de fer sur le modèle Footman](docs/media/demo_models3d_overlay_wireframe.gif)
 
 #### 3. Comparateur des Cinématiques HD (`movies.html`)
 Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en mode **Lecture vidéo** ou **Images clés** (ici `humaned.avi` à la position 15%), avec bascule rapide entre *Original*, *MPS HD*, *ClearReality*, *PBRify SPAN*, *UltraSharp* et *Reforged*.
