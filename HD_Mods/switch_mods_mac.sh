@@ -64,6 +64,12 @@ enable_hd() {
     echo "Installation de $pack..."
     while IFS= read -r -d '' src_file; do
       local rel_in_pack="${src_file#"$pack_dir"/}"
+      # Ignore les masques d'ombre projetée au sol (le réencodage BLP1 JPEG assombrit tout le terrain)
+      local rel_lower
+      rel_lower="$(printf '%s' "$rel_in_pack" | tr '[:upper:]' '[:lower:]')"
+      if [[ "$rel_lower" == replaceabletextures/shadows/* ]]; then
+        continue
+      fi
       local rel_target="war3.w3mod/$rel_in_pack"
       local dst_file="$WC3_DIR/$rel_target"
       mkdir -p "$(dirname "$dst_file")"

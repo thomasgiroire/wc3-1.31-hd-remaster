@@ -63,6 +63,8 @@ $installed = New-Object System.Collections.Generic.List[string]
 
 foreach ($file in $blpFiles) {
     $relPath = $file.FullName.Substring($sourceRoot.Length + 1)
+    # Skip ground shadow masks (JPEG-reencoded BLP1 shadows darken the entire terrain)
+    if ($relPath -like "replaceabletextures\shadows\*") { continue }
     $destPath = Join-Path $target $relPath
     $destDir = Split-Path -Path $destPath -Parent
     if (-not (Test-Path $destDir)) {
