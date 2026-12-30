@@ -2,7 +2,7 @@
   {
     "id": "rifleman",
     "label": "Rifleman (Fusilier)",
-    "category": "Humain \u00b7 Unit\u00e9",
+    "category": "Humain · Unité",
     "gamePath": "war3.w3mod\\units\\human\\rifleman\\rifleman.mdx",
     "texture": "/models/rifleman/texture_hybrid_v2.png",
     "textures": [
@@ -45,17 +45,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/rifleman/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/rifleman/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/rifleman/loop_strong.json"
       },
       {
@@ -64,13 +64,13 @@
         "url": "/models/rifleman/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "rifleman_portrait",
     "label": "Rifleman (Portrait)",
-    "category": "Humain \u00b7 Portrait",
+    "category": "Humain · Portrait",
     "gamePath": "war3.w3mod\\units\\human\\rifleman\\rifleman_portrait.mdx",
     "texture": "/models/rifleman_portrait/texture_hybrid_v2.png",
     "textures": [
@@ -103,17 +103,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/rifleman_portrait/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/rifleman_portrait/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/rifleman_portrait/loop_strong.json"
       },
       {
@@ -122,13 +122,13 @@
         "url": "/models/rifleman_portrait/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "footman",
     "label": "Footman (Fantassin)",
-    "category": "Humain \u00b7 Unit\u00e9",
+    "category": "Humain · Unité",
     "gamePath": "war3.w3mod\\units\\human\\footman\\footman.mdx",
     "texture": "/models/footman/texture_hybrid_v2.png",
     "textures": [
@@ -171,17 +171,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/footman/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/footman/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/footman/loop_strong.json"
       },
       {
@@ -190,13 +190,13 @@
         "url": "/models/footman/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "heropaladin",
     "label": "Paladin",
-    "category": "Humain \u00b7 H\u00e9ros",
+    "category": "Humain · Héros",
     "gamePath": "war3.w3mod\\units\\human\\heropaladin\\heropaladin.mdx",
     "texture": "/models/heropaladin/texture_hybrid_v2.png",
     "textures": [
@@ -229,17 +229,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/heropaladin/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/heropaladin/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/heropaladin/loop_strong.json"
       },
       {
@@ -254,7 +254,7 @@
   {
     "id": "grunt",
     "label": "Grunt",
-    "category": "Orc \u00b7 Unit\u00e9",
+    "category": "Orc · Unité",
     "gamePath": "war3.w3mod\\units\\orc\\grunt\\grunt.mdx",
     "texture": "/models/grunt/texture_hybrid_v2.png",
     "textures": [
@@ -287,17 +287,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/grunt/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/grunt/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/grunt/loop_strong.json"
       },
       {
@@ -306,13 +306,13 @@
         "url": "/models/grunt/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "huntress",
     "label": "Huntress (Chasseresse)",
-    "category": "Elfe de la nuit \u00b7 Unit\u00e9",
+    "category": "Elfe de la nuit · Unité",
     "gamePath": "war3.w3mod\\units\\nightelf\\huntress\\huntress.mdx",
     "texture": "/models/huntress/texture_hybrid_v2.png",
     "textures": [
@@ -345,17 +345,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/huntress/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/huntress/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/huntress/loop_strong.json"
       },
       {
@@ -364,13 +364,13 @@
         "url": "/models/huntress/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "acolyte",
     "label": "Acolyte",
-    "category": "Mort-vivant \u00b7 Ouvrier",
+    "category": "Mort-vivant · Ouvrier",
     "gamePath": "war3.w3mod\\units\\undead\\acolyte\\acolyte.mdx",
     "texture": "/models/acolyte/texture_hybrid_v2.png",
     "textures": [
@@ -403,17 +403,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/acolyte/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/acolyte/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/acolyte/loop_strong.json"
       },
       {
@@ -422,13 +422,13 @@
         "url": "/models/acolyte/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "frostwyrm",
     "label": "Frost Wyrm (Wyrm de givre)",
-    "category": "Mort-vivant \u00b7 Volant",
+    "category": "Mort-vivant · Volant",
     "gamePath": "war3.w3mod\\units\\undead\\frostwyrm\\frostwyrm.mdx",
     "texture": "/models/frostwyrm/texture_hybrid_v2.png",
     "textures": [
@@ -461,17 +461,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/frostwyrm/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/frostwyrm/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/frostwyrm/loop_strong.json"
       },
       {
@@ -480,13 +480,13 @@
         "url": "/models/frostwyrm/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "townhall",
-    "label": "Town Hall (H\u00f4tel de ville)",
-    "category": "Humain \u00b7 B\u00e2timent",
+    "label": "Town Hall (Hôtel de ville)",
+    "category": "Humain · Bâtiment",
     "gamePath": "war3.w3mod\\buildings\\human\\townhall\\townhall.mdx",
     "texture": "/models/townhall/texture_hybrid_v2.png",
     "textures": [
@@ -529,17 +529,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/townhall/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/townhall/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/townhall/loop_strong.json"
       },
       {
@@ -554,7 +554,7 @@
   {
     "id": "altarofkings",
     "label": "Altar of Kings (Autel)",
-    "category": "Humain \u00b7 B\u00e2timent",
+    "category": "Humain · Bâtiment",
     "gamePath": "war3.w3mod\\buildings\\human\\altarofkings\\altarofkings.mdx",
     "texture": "/models/altarofkings/texture_hybrid_v2.png",
     "textures": [
@@ -597,17 +597,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/altarofkings/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/altarofkings/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/altarofkings/loop_strong.json"
       },
       {
@@ -622,7 +622,7 @@
   {
     "id": "moonwell",
     "label": "Moon Well (Puits de lune)",
-    "category": "Elfe de la nuit \u00b7 B\u00e2timent",
+    "category": "Elfe de la nuit · Bâtiment",
     "gamePath": "war3.w3mod\\buildings\\nightelf\\moonwell\\moonwell.mdx",
     "texture": "/models/moonwell/texture_hybrid_v2.png",
     "textures": [
@@ -655,17 +655,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/moonwell/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/moonwell/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/moonwell/loop_strong.json"
       },
       {
@@ -674,13 +674,13 @@
         "url": "/models/moonwell/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": false
   },
   {
     "id": "ashentree0",
     "label": "Ashenvale Tree (Arbre)",
-    "category": "D\u00e9cor \u00b7 Doodad",
+    "category": "Décor · Doodad",
     "gamePath": "war3.w3mod\\doodads\\terrain\\ashentree\\ashentree0.mdx",
     "texture": "/models/ashentree0/texture_hybrid_v2.png",
     "textures": [
@@ -713,17 +713,17 @@
       },
       {
         "key": "smooth",
-        "label": "Normales liss\u00e9es",
+        "label": "Normales lissées",
         "url": "/models/ashentree0/smooth.json"
       },
       {
         "key": "subdiv_pn",
-        "label": "PN-Subdiv \u00d74 (l\u00e9ger)",
+        "label": "PN-Subdiv ×4 (léger)",
         "url": "/models/ashentree0/subdiv_pn.json"
       },
       {
         "key": "loop_strong",
-        "label": "PN + Taubin fort (\u00d74)",
+        "label": "PN + Taubin fort (×4)",
         "url": "/models/ashentree0/loop_strong.json"
       },
       {
@@ -732,7 +732,7 @@
         "url": "/models/ashentree0/sharp_v2.json"
       }
     ],
-    "defaultVariant": "loop_strong",
+    "defaultVariant": "sharp_v2",
     "blackTransparent": true
   }
 ]

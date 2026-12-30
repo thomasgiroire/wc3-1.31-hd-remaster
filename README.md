@@ -29,7 +29,7 @@ Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » 
 | **Tester** | Chargement automatique de toutes les variantes générées (`pairs/`, modèles 3D, images clés et vidéos HD) | Enchaîner jusqu'à **13–16 variantes** sur une même texture (`footman`, `lordsdirt`, `lordsgrass`) et comparer **5 pipelines** de cinématiques (`PBRify SPAN`, `ClearReality`, `UltraSharp`, `MPS HD`, `Reforged`). |
 | **Comparer** | Modes **Curseur (Split)**, **Côte à côte**, **Mosaïque**, **Zoom 100–400%**, **Plein écran**, **Mode aveugle** & **Mélange aléatoire**, fond damier/noir/gris pour vérifier l'alpha | Identifier finement les artefacts, la préservation de l'alpha, les dérives de couleur (ex. peau/barbe du *Footman*) et le compromis netteté vs effet aquarelle. |
 | **Annoter & Valider** | Statuts (*En attente / Approuvée / Rejetée*), choix de la variante retenue, votes 👍/👎 par variante, commentaires libres persistés dans [`feedback.json`](AI_Upscale_Tools/review/feedback.json) | Construire la **matrice finale hybride par catégorie** à partir de décisions tracées (ex. `m1ultrasharp` pour les arbres, `m1sdusv2lite` pour les unités, `m1sdtexdat2` pour la pierre, `m1illustdat2` pour l'UI, `cavitymed` sur les reliefs). |
-| **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision de maillage (`PN + Taubin fort ×4`) directement sur les modèles du jeu avant déploiement. |
+| **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision de maillage (**`Sharp-Aware V2`**) directement sur les modèles du jeu avant déploiement. |
 
 ### Démonstration animée — Comparateur à curseur & Annotations (`textures.html`)
 
@@ -45,7 +45,7 @@ Affichage simultané des **13 variantes** générées pour une même texture ave
 ![Vue Mosaïque multi-variantes avec votes et mode aveugle](docs/media/03_textures_mosaic.png)
 
 #### 2. Comparateur 3D MDX WebGL — Superposé & Fil de fer (`models3d.html`)
-Inspection en mode **Superposé (Curseur)** avec **fil de fer actif** et **caméras liées** : affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider directement la subdivision `PN + Taubin fort ×4` + texture *HD Hybride V2*.
+Inspection en mode **Superposé (Curseur)** avec **fil de fer actif** et **caméras liées** : affichage des métriques de maillage (`531 → 1 395 sommets`, `348 → 1 392 triangles`), filtrage des *geosets* et modes de rendu (*Texturé*, *Argile*, *Normales*, *Fil de fer*) pour valider directement le modèle retenu par défaut **`Sharp-Aware V2`** + texture *HD Hybride V2*.
 
 ![Comparateur 3D MDX animé en mode superposé avec fil de fer sur le modèle Footman](docs/media/demo_models3d_overlay_wireframe.gif)
 

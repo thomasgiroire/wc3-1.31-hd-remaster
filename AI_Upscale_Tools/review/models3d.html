@@ -786,9 +786,9 @@
       elSelB.appendChild(o2);
     }
     elSelA.selectedIndex = 0;
-    const defIdx = model.defaultVariant
-      ? model.variants.findIndex(v => v.key === model.defaultVariant)
-      : -1;
+    const targetDef = model.defaultVariant || 'sharp_v2';
+    let defIdx = model.variants.findIndex(v => v.key === targetDef);
+    if (defIdx < 0) defIdx = model.variants.findIndex(v => v.key === 'sharp_v2');
     elSelB.selectedIndex = defIdx >= 0 ? defIdx : model.variants.length - 1;
 
     blackAlpha = Boolean(model.blackTransparent);
