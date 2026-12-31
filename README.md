@@ -57,6 +57,11 @@ Bordure en pierre du HUD, portrait du *Fusilier* et icônes de dégâts/armure (
 
 ![Comparaison Avant/Après zoomée sur l'interface et le portrait du Fusilier](docs/media/compare_zoom_ui.png)
 
+#### Curseurs (`ui/cursor/` — `fx_humancursor`)
+Netteté du gantelet métallique, des réticules de ciblage et des flèches directionnelles (`256×128 → 1024×512` via `4x-UltraSharp.pth`, canal alpha préservé).
+
+![Comparaison Avant/Après des curseurs SD vs HD](docs/media/compare_zoom_cursor.png)
+
 ---
 
 ## 3. Web App de revue HD (tester, comparer, annoter)
@@ -118,12 +123,15 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
    | Catégorie / Dossier | Pipeline | Modèle(s) utilisé(s) |
    | :--- | :--- | :--- |
-   | `units/` | `m1sdusv2lite` | `1x SkinDiffDetail` → `4x UltraSharpV2_Lite` |
-   | `buildings/` | `m1sdusv2` | `1x SkinDiffDetail` → `4x UltraSharpV2 DAT2` |
+   | `units/` | `m1sdusv2lite` | `1x-ITF-SkinDiffDetail-Lite-v1` → `4x-UltraSharpV2_Lite` |
+   | `buildings/` | `m1sdusv2` | `1x-ITF-SkinDiffDetail-Lite-v1` → `4x-UltraSharpV2` (DAT2) |
    | `terrainart/` (pierre / brique / dalle) | `m1pbrifyv4` | `4x-PBRify_UpscalerV4` |
-   | `terrainart/` (sols organiques) & `replaceabletextures/*cliff*` | `m1pbrifyv4` → `m1dreamshaper` | `4x-PBRify_UpscalerV4` → `Lykon/dreamshaper-8` + `control_v11f1e_sd15_tile` |
+   | `terrainart/` (sols organiques) & `replaceabletextures/*cliff*` (`≥128×128`) | `m1pbrifyv4` → `m1dreamshaper` | `4x-PBRify_UpscalerV4` → `Lykon/dreamshaper-8` + `lllyasviel/control_v11f1e_sd15_tile` |
+   | `textures/` | `m1usv2lite` | `4x-UltraSharpV2_Lite` |
    | `doodads/` (arbres `*tree*`) | `m1ultrasharp` | `4x-UltraSharp.pth` |
-   | `ui/` | `m1illustdat2` | `4x IllustrationJaNai_V1_DAT2_190k` |
+   | `doodads/` (autres) & icônes `btn*`/`disbtn*`/`pasbtn*` | `m1sdtexdat2` | `1x-ITF-SkinDiffDetail-Lite-v1` → `4xTextureDAT2_otf` |
+   | `sharedmodels/`, `environment/` | `m1sdusv2lite` | `1x-ITF-SkinDiffDetail-Lite-v1` → `4x-UltraSharpV2_Lite` |
+   | `ui/` | `m1illustdat2` | `4x_IllustrationJaNai_V1_DAT2_190k` (+ fix alpha `0 → 255`) |
 3. **Reconversion BLP1** (`AI_Upscale_Tools/batch_png_to_blp1.py` & `build_v3_blp1_pack.py`) :
    - Redimensionnement puissance de 2, génération de mipmaps et compression BLP1 pour un chargement fluide en jeu.
 4. **Revue visuelle** (`AI_Upscale_Tools/review/`) :
@@ -174,18 +182,36 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
    ```
    - Installer **Warcraft III 1.31.1** (`enUS`), puis appliquer si besoin le patch `frFR` dans `war3.w3mod/`.
    - Sur **macOS**, appliquer le correctif de fermeture : `python3 mac_quit_fix/patch_libclientsdk.py`.
+   - Extraire les `.blp` classiques (`CascView` depuis `war3.w3mod`) vers `AI_Upscale_Tools/extracted_blp/` (en conservant l'arborescence d'origine).
 
-2. **Extraire, upscaler et reconvertir les textures (pour obtenir le pack final `Custom_AI_HybridV3_Relief`)** :
-   - Tous les scripts utilisent des chemins relatifs au dépôt par défaut ; vous pouvez régler `DEFAULT_SRC` / `DEFAULT_DST` (ou passer `--src` / `--dst`) selon vos dossiers de travail.
-   - Enchaîner les 5 commandes suivantes :
+2. **Installer la stack Python & les poids IA** :
+   - Créer un environnement virtuel **Python 3.9+** (`~/wc3_m1_venv` par défaut) et installer la stack validée (`torch 2.8.0` MPS/CUDA, `spandrel 0.4.1`, `diffusers 0.36.0`, `transformers 4.57.6`, `opencv-python 5.1.0`, `Pillow 11.3.0`, `numpy`, `accelerate`) :
      ```bash
-     python3 AI_Upscale_Tools/extract_blp_to_png.py
-     python3 AI_Upscale_Tools/m1_batch_hybrid_v2.py
-     python3 AI_Upscale_Tools/batch_png_to_blp1.py
-     python3 AI_Upscale_Tools/v3_cavity_relief.py
-     python3 AI_Upscale_Tools/build_v3_blp1_pack.py
+     python3 -m venv ~/wc3_m1_venv
+     ~/wc3_m1_venv/bin/pip install torch spandrel diffusers transformers accelerate opencv-python Pillow numpy
      ```
+   - Placer les poids SR (OpenModelDB / GitHub Kim2091) dans `~/wc3_m1_venv/weights/` :
+     - `4x-UltraSharp.pth`, `4x-UltraSharpV2_Lite.safetensors`, `4x-UltraSharpV2.safetensors`
+     - `1x-ITF-SkinDiffDetail-Lite-v1.pth`, `4xTextureDAT2_otf.safetensors`, `4x_IllustrationJaNai_V1_DAT2_190k.pth`
+     - `4x-PBRify_UpscalerV4.pth` *(Terrain V3)* et `4x-PBRify_UpscalerSPANV4.pth` *(Cinématiques HD)*
+   - Les poids Diffusion (`Lykon/dreamshaper-8` et `lllyasviel/control_v11f1e_sd15_tile`) sont téléchargés automatiquement depuis HuggingFace Hub lors du premier lancement de `m1_batch_terrain_v3.py`.
 
-3. **Déployer les mods** :
-   - **Windows** : `.\HD_Mods\Switch-Mode.ps1 -Mode hd` pour activer le mode **HD Full** (ou `-Mode sd` pour revenir au mode **Normal/SD**).
+3. **Extraire, upscaler, appliquer Terrain V3 et reconvertir en BLP1 (`Custom_AI_HybridV3_Relief`)** :
+   ```bash
+   # 1) Décodage BLP -> PNG + base hybride V2 + relief V3
+   ~/wc3_m1_venv/bin/python AI_Upscale_Tools/extract_blp_to_png.py
+   ~/wc3_m1_venv/bin/python AI_Upscale_Tools/m1_batch_hybrid_v2.py
+   ~/wc3_m1_venv/bin/python AI_Upscale_Tools/batch_png_to_blp1.py
+   ~/wc3_m1_venv/bin/python AI_Upscale_Tools/v3_cavity_relief.py
+   ~/wc3_m1_venv/bin/python AI_Upscale_Tools/build_v3_blp1_pack.py
+
+   # 2) Passe Terrain V3 (68 pierres/briques PBRifyV4 + 99 sols/falaises DreamShaper Tile)
+   ~/wc3_m1_venv/bin/python AI_Upscale_Tools/m1_batch_terrain_v3.py --phase all --deploy-on-finish
+   ```
+   - **Exécution multi-machine (Mac MPS + PC CUDA en parallèle sur un partage réseau)** :
+     - Worker principal : `python m1_batch_terrain_v3.py --phase diffusion --work-dir <NAS>/AI_Upscale_Tools/terrain_v3_work --deploy-each --deploy-on-finish`
+     - Worker secondaire (ordre inverse + verrous atomiques) : `python m1_batch_terrain_v3.py --phase diffusion --work-dir <NAS>/AI_Upscale_Tools/terrain_v3_work --device cuda --reverse --deploy-each` *(ajouter `--low-vram` sur GPU 2–4 Go)*.
+
+4. **Déployer les mods** :
+   - **Windows** : `.\HD_Mods\Switch-Mode.ps1 -Mode hd` (ou `.\HD_Mods\Switch-AllMods.ps1 -Mode HDComplet`) pour activer le mode **HD Full** (ou `-Mode sd` pour revenir au mode **Normal/SD**).
    - **macOS** : `./HD_Mods/switch_mods_mac.sh hd` pour activer le mode **HD Full** (ou `./HD_Mods/switch_mods_mac.sh sd` pour revenir au mode **Normal/SD**).
