@@ -8,5 +8,13 @@ services:
     environment:
       - REVIEW_DIR=/app/review
       - PORT=8787
+      - NAS_MDX_HD_DIR=/app/nas_mdx_hd
+      - NAS_MDX_ORIG_DIR=/app/nas_mdx_batch/orig_mdx
+      - NAS_TEX_V3_DIR=/app/nas_tex_v3
+      - NAS_TEX_V2_DIR=/app/nas_tex_v2
     volumes:
       - /volume1/Dev/WC3_Work/AI_Upscale_Tools/review:/app/review
+      - /volume1/Dev/WC3_Work/HD_Mods/Custom_3D_HybridV2:/app/nas_mdx_hd:ro
+      - /volume1/Dev/WC3_Work/AI_Upscale_Tools/mdx_batch:/app/nas_mdx_batch:ro
+      - /volume1/Dev/WC3_Work/AI_Upscale_Tools/upscaled_hybrid_v3_relief:/app/nas_tex_v3:ro
+      - /volume1/Dev/WC3_Work/AI_Upscale_Tools/upscaled_hybrid_v2:/app/nas_tex_v2:ro

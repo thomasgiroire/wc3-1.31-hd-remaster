@@ -158,6 +158,47 @@
       border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
     }
 
+    .sidebar-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 8px 10px 4px;
+    }
+    .tab-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 6px;
+      padding: 5px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .tab-btn.active {
+      border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+    }
+    .nas-panel {
+      display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 10px;
+      max-height: 290px; min-height: 0;
+    }
+    .nas-panel.hidden, .model-list.hidden, .section-title.hidden { display: none; }
+    .nas-search {
+      width: 100%; background: var(--bg-app); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 9px; font-size: 12px; outline: none;
+    }
+    .nas-search:focus { border-color: var(--accent); }
+    .nas-cats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .nas-meta {
+      font-size: 10px; color: var(--text-muted); display: flex;
+      justify-content: space-between; align-items: center; padding: 0 2px;
+    }
+    .nas-list {
+      overflow-y: auto; display: flex; flex-direction: column; gap: 4px; max-height: 205px;
+    }
+    .sd-hd-tag {
+      display: inline-flex; align-items: center;
+      padding: 1px 5px; font-size: 9px; font-family: var(--font-mono); font-weight: 600;
+      color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border);
+      border-radius: 999px; white-space: nowrap;
+    }
+
     .stats-card {
       margin: 4px 12px 10px; padding: 10px 12px;
       background: var(--bg-elevated); border: 1px solid var(--border);
@@ -416,8 +457,27 @@
         </div>
       </div>
 
-      <div class="section-title">Modèles test</div>
+      <div class="sidebar-tabs" id="sidebarTabs">
+        <button class="tab-btn active" data-tab="curated" type="button">Sélection (<span id="curatedCount">0</span>)</button>
+        <button class="tab-btn" data-tab="nas" type="button">Collection NAS</button>
+      </div>
+      <div id="curatedSectionTitle" class="section-title" style="padding-top:4px;">Modèles test</div>
       <div id="modelList" class="model-list"></div>
+
+      <div id="nasPanel" class="nas-panel hidden">
+        <input id="nasSearchInput" class="nas-search" type="search" placeholder="Rechercher (ex: arthas, barracks, knight)..." autocomplete="off" />
+        <div class="nas-cats" id="nasCatBar">
+          <button class="fb-filter-btn active" data-cat="all" type="button">Tous</button>
+          <button class="fb-filter-btn" data-cat="units" type="button">Unités</button>
+          <button class="fb-filter-btn" data-cat="buildings" type="button">Bâtim.</button>
+          <button class="fb-filter-btn" data-cat="doodads" type="button">Décors</button>
+        </div>
+        <div class="nas-meta">
+          <span id="nasMetaCount">—</span>
+          <span id="nasMetaOrig"></span>
+        </div>
+        <div id="nasModelList" class="nas-list"></div>
+      </div>
 
       <div class="section-title">Comparaison géométrie</div>
       <div class="stats-card">
@@ -880,6 +940,17 @@
   });
 
   const elModelList = document.getElementById('modelList');
+  const elCuratedTitle = document.getElementById('curatedSectionTitle');
+  const elCuratedCount = document.getElementById('curatedCount');
+  const elNasPanel = document.getElementById('nasPanel');
+  const elNasSearch = document.getElementById('nasSearchInput');
+  const elNasList = document.getElementById('nasModelList');
+  const elNasMetaCount = document.getElementById('nasMetaCount');
+  const elNasMetaOrig = document.getElementById('nasMetaOrig');
+  let activeSidebarTab = 'curated';
+  let nasCat = 'all';
+  let nasSearchTimer = null;
+  let nasItems = [];
   const elSelA = document.getElementById('selVariantA');
   const elSelB = document.getElementById('selVariantB');
   const elTexA = document.getElementById('selTexA');
@@ -982,6 +1053,7 @@
       else pending++;
     }
     document.getElementById('statTotal').textContent = String(manifest.length);
+    if (elCuratedCount) elCuratedCount.textContent = String(manifest.length);
     document.getElementById('statPending').textContent = String(pending);
     document.getElementById('statApproved').textContent = String(approved);
     document.getElementById('statRejected').textContent = String(rejected);
@@ -1134,6 +1206,7 @@
     saveLocalFeedback();
     updateFeedbackStats();
     renderModelList();
+    if (activeSidebarTab === 'nas') renderNasList();
     syncFeedbackUI();
 
     const comboTxt = formatComboLabel(activeModel, meshKey, texKey);
@@ -1336,7 +1409,10 @@
       t2.textContent = isHdTex ? `${t.label} ⚡ HD` : t.label;
       elTexB.appendChild(t2);
     }
-    elTexA.selectedIndex = 0;
+    const defAIdx = model.defaultTexAKey
+      ? texList.findIndex(t => t.key === model.defaultTexAKey)
+      : -1;
+    elTexA.selectedIndex = defAIdx >= 0 ? defAIdx : 0;
     const hdTexIdx = model.activeHdTexture
       ? texList.findIndex(t => t.key === model.activeHdTexture)
       : -1;
@@ -1505,6 +1581,157 @@
     vpB.render(renderMode, showWire, visibleGeosets, blackAlpha);
     requestAnimationFrame(tick);
   }
+
+  // NAS MDX Explorer
+  function renderNasList() {
+    elNasList.innerHTML = '';
+    if (!nasItems.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:10px;color:var(--text-muted);font-size:11px;text-align:center;';
+      empty.textContent = 'Aucun modèle MDX trouvé.';
+      elNasList.appendChild(empty);
+      return;
+    }
+    for (const item of nasItems) {
+      const modelId = `nas_${item.slug}`;
+      const st = getModelStatus(modelId);
+      const hasEntry = Boolean(feedbackDb[fbKey(modelId)]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'model-item' + (activeModel && activeModel.id === modelId ? ' active' : '');
+      btn.dataset.id = modelId;
+      const hdModeLabel = item.hdMode === 'sharp_v2' ? 'Sharp-Aware V2' : 'Loop Strong';
+      const origTag = item.hasOrig ? `<span class="sd-hd-tag" title="SD Original + HD disponibles">SD+HD</span>` : '';
+      const dotHtml = hasEntry ? `<span class="status-dot ${st}" title="${FB_STATUS_LABELS[st] || st}"></span>` : '';
+      btn.innerHTML = `
+        <div class="info">
+          <div class="name">${item.label}</div>
+          <div class="cat" title="${item.path}">${item.path}</div>
+          <div class="meta-badges">
+            <span class="hd-badge" title="Actif dans Custom_3D_HybridV2">⚡ HD · ${hdModeLabel}</span>
+            ${origTag}
+          </div>
+        </div>
+        ${dotHtml}
+      `;
+      btn.addEventListener('click', () => selectNasModel(item));
+      elNasList.appendChild(btn);
+    }
+  }
+
+  async function searchNasMdx() {
+    const q = (elNasSearch.value || '').trim();
+    elNasMetaCount.textContent = 'Recherche...';
+    try {
+      const url = `/api/nas-mdx/search?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(nasCat)}&limit=60`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (res.status === 404) {
+        nasItems = [];
+        elNasMetaCount.textContent = 'API NAS inactive';
+        elNasMetaOrig.textContent = '';
+        elNasList.innerHTML = '<div style="padding:10px;color:var(--amber);font-size:11px;line-height:1.4;">Reconstruis le projet <strong>wc3-review</strong> dans Synology Container Manager (nouveau <code>docker-compose.yml</code>) ou lance <code>server.py</code> en local pour activer la recherche NAS.</div>';
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.available) {
+        nasItems = [];
+        elNasMetaCount.textContent = 'Dossier HD absent';
+        elNasMetaOrig.textContent = '';
+        elNasList.innerHTML = '<div style="padding:10px;color:var(--amber);font-size:11px;"><code>HD_Mods/Custom_3D_HybridV2</code> introuvable sur le serveur.</div>';
+        return;
+      }
+      nasItems = Array.isArray(data.items) ? data.items : [];
+      elNasMetaCount.textContent = `${data.matched} / ${data.total} MDX`;
+      elNasMetaOrig.textContent = data.hasOrigDir ? 'orig_mdx OK' : 'V2 vs V3';
+      elNasMetaOrig.title = data.hasOrigDir
+        ? 'SD Original (orig_mdx) présent : comparaison SD vs HD disponible'
+        : 'orig_mdx en attente (copie Windows) : comparaison Texture V2 vs V3 sur maillage HD';
+      renderNasList();
+    } catch (err) {
+      nasItems = [];
+      elNasMetaCount.textContent = 'Erreur';
+      elNasList.innerHTML = `<div style="padding:10px;color:var(--red);font-size:11px;">${err.message}</div>`;
+    }
+  }
+
+  async function selectNasModel(item) {
+    setSaveStatus('Chargement MDX NAS...', '');
+    const hdUrl = `/api/nas-mdx/mesh?source=hd&path=${encodeURIComponent(item.path)}`;
+    try {
+      const res = await fetch(hdUrl, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const meshData = await res.json();
+      dataCache.set(hdUrl, meshData);
+
+      const hdMode = meshData.hdMode || item.hdMode || 'sharp_v2';
+      const hdModeLabel = hdMode === 'sharp_v2' ? 'Sharp-Aware V2' : 'PN + Taubin fort (×4)';
+      const variants = [];
+      if (meshData.hasOrig) {
+        variants.push({
+          key: 'orig',
+          label: 'Original SD (1.31.1)',
+          url: `/api/nas-mdx/mesh?source=orig&path=${encodeURIComponent(item.path)}`,
+        });
+      }
+      variants.push({
+        key: hdMode,
+        label: hdModeLabel,
+        url: hdUrl,
+      });
+
+      const textures = Array.isArray(meshData.textures) && meshData.textures.length
+        ? meshData.textures
+        : [{ key: 'none', label: 'Aucune (couleur unie)', url: '' }];
+      const hasV3 = textures.some(t => t.key === 'v3_relief');
+      const hasV2 = textures.some(t => t.key === 'hybrid_v2');
+
+      const model = {
+        id: `nas_${item.slug}`,
+        label: item.label,
+        category: `NAS · ${item.category}`,
+        gamePath: `war3.w3mod\\${item.path.replace(/\//g, '\\')}`,
+        variants,
+        textures,
+        defaultVariant: hdMode,
+        activeHdVariant: hdMode,
+        activeHdTexture: hasV3 ? 'v3_relief' : (hasV2 ? 'hybrid_v2' : ''),
+        defaultTexAKey: (!meshData.hasOrig && hasV2) ? 'hybrid_v2' : undefined,
+        blackTransparent: item.category === 'doodads' && item.path.toLowerCase().includes('tree'),
+      };
+      await selectModel(model);
+      renderNasList();
+    } catch (err) {
+      setSaveStatus(`Erreur chargement MDX : ${err.message}`, 'error');
+    }
+  }
+
+  document.querySelectorAll('#sidebarTabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#sidebarTabs .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSidebarTab = btn.dataset.tab || 'curated';
+      const isNas = activeSidebarTab === 'nas';
+      elCuratedTitle.classList.toggle('hidden', isNas);
+      elModelList.classList.toggle('hidden', isNas);
+      elNasPanel.classList.toggle('hidden', !isNas);
+      if (isNas && !nasItems.length) searchNasMdx();
+    });
+  });
+
+  elNasSearch.addEventListener('input', () => {
+    clearTimeout(nasSearchTimer);
+    nasSearchTimer = setTimeout(searchNasMdx, 200);
+  });
+
+  document.querySelectorAll('#nasCatBar .fb-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#nasCatBar .fb-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      nasCat = btn.dataset.cat || 'all';
+      searchNasMdx();
+    });
+  });
 
   // Feedback controls & shortcuts
   elApproveBtn.addEventListener('click', () => saveModelFeedback('approved'));
