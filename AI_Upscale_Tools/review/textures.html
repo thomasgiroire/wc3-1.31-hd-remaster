@@ -276,6 +276,13 @@
       border-color: rgba(59, 130, 246, 0.38);
     }
 
+    .badge-hd {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      font-weight: 700;
+    }
+
     .pair-item-badges {
       display: flex;
       align-items: center;
@@ -395,6 +402,27 @@
       color: #0c0f14;
       line-height: 1.2;
       text-transform: uppercase;
+    }
+
+    .variant-chip.is-hd {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .hd-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 1px 5px;
+      border-radius: 999px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      line-height: 1.25;
+      margin-left: 4px;
+      white-space: nowrap;
+      vertical-align: middle;
     }
 
     .asset-info-popover {
@@ -1123,6 +1151,7 @@
           <span id="currentTitle" class="current-title">Aucune texture sélectionnée</span>
           <button id="assetInfoBtn" class="info-btn hidden" type="button" title="Référence &amp; description en jeu (raccourci : i)" aria-label="Informations sur la texture" aria-expanded="false">i</button>
           <span id="currentBadge" class="badge badge-pending hidden">En attente</span>
+          <span id="currentHdBadge" class="badge badge-hd hidden"></span>
           <span id="currentVariantBadge" class="badge badge-variant hidden"></span>
           <span id="dimsInfo" class="dims-info hidden">—</span>
           <div id="assetInfoPopover" class="asset-info-popover hidden" role="dialog" aria-label="Contexte de la texture">
@@ -1344,6 +1373,7 @@
         assetInfoCheck: document.getElementById('assetInfoCheck'),
         assetInfoFile: document.getElementById('assetInfoFile'),
         currentBadge: document.getElementById('currentBadge'),
+        currentHdBadge: document.getElementById('currentHdBadge'),
         currentVariantBadge: document.getElementById('currentVariantBadge'),
         dimsInfo: document.getElementById('dimsInfo'),
         compareBar: document.getElementById('compareBar'),
@@ -1385,6 +1415,21 @@
         rejected: 'Rejetée'
       };
 
+      const PRETTY_VARIANT_LABELS = {
+        m1pbrifyv4: 'M1 PBRify v4 (DAT2)',
+        m1pbrnormrelief: 'Iter1 · PBRifyV4 + Relief Normal/Height IA',
+        m1bldgds8s18: 'Iter1 · PBRifyV4 + DS8 Tile (0.18)',
+        m1bldgds8s24: 'Iter1 · PBRifyV4 + DS8 Tile (0.24)',
+        m1bldgds8blend: 'Iter1 · Blend DS8/PBRifyV4 (55/45)',
+        m1bldgsdxl: 'Iter1 · PBRifyV4 + DreamShaper XL Tile',
+        m1charpbrrelief: 'Iter2 · USv2Lite + Relief Normal/Height IA',
+        m1chards8s15: 'Iter2 · CavityMed + DS8 Tile (0.15)',
+        m1charsdxl18: 'Iter2 · CavityMed + SDXL Turbo (0.18)',
+        m1charsdxl25: 'Iter2 · CavityMed + SDXL Turbo (0.25)',
+        m1charsdxlblend: 'Iter2 · Blend SDXL/CavityMed (50/50)',
+        m1charsdxlcav: 'Iter2 · SDXL (0.18) + Cavity Soft',
+      };
+
       function normalizePair(raw) {
         if (!raw || typeof raw !== 'object') return null;
         let variants = Array.isArray(raw.variants) ? raw.variants.filter(v => v && v.key && v.url) : [];
@@ -1396,6 +1441,10 @@
             variants.push({ key: 'upscaled', label: 'Nano Banana', url: raw.upscaledUrl });
           }
         }
+        variants = variants.map(v => ({
+          ...v,
+          label: PRETTY_VARIANT_LABELS[v.key] || v.label
+        }));
         return {
           id: raw.id,
           name: raw.name || raw.id,
@@ -1415,6 +1464,17 @@
       }
 
       const NEW_VARIANTS = new Set([
+        'm1charsdxlcav',
+        'm1charsdxl18',
+        'm1charsdxl25',
+        'm1charsdxlblend',
+        'm1chards8s15',
+        'm1charpbrrelief',
+        'm1bldgsdxl',
+        'm1bldgds8blend',
+        'm1bldgds8s24',
+        'm1bldgds8s18',
+        'm1pbrnormrelief',
         'm1dreamshaper',
         'm1dreamshaperfast',
         'm1pbrifyv4',
@@ -1422,6 +1482,37 @@
         'm1realmisc',
         'm1realmisc50',
       ]);
+
+      // Modèles / variantes actuellement déployés dans le Mode HD (switch_mods_mac.sh)
+      const ACTIVE_HD_MAP = {
+        lordsdirt:              { key: 'm1dreamshaper', note: 'Terrain V3 · DreamShaper Tile' },
+        lordsgrass:             { key: 'm1dreamshaper', note: 'Terrain V3 · DreamShaper Tile' },
+        lordscliffdirt:         { key: 'm1dreamshaper', note: 'Terrain V3 · DreamShaper Tile' },
+        ashengrass:             { key: 'm1dreamshaper', note: 'Terrain V3 · DreamShaper Tile' },
+        cavebrick:              { key: 'm1pbrifyv4',    note: 'Terrain V3 · PBRify v4' },
+        lordsrock:              { key: 'm1pbrifyv4',    note: 'Terrain V3 · PBRify v4' },
+        altarofkings:           { key: 'cavitymed',     note: 'Custom_AI_HybridV3_Relief' },
+        footman:                { key: 'cavitymed',     note: 'Custom_AI_HybridV3_Relief' },
+        rifleman:               { key: 'cavitymed',     note: 'Custom_AI_HybridV3_Relief' },
+        ashenrocks:             { key: 'cavitymed',     note: 'Custom_AI_HybridV3_Relief' },
+        cathedral:              { key: 'm1sdtexdat2',   note: 'Custom_AI_HybridV3_Relief' },
+        grunt:                  { key: 'm1sdusv2lite',  note: 'Custom_AI_HybridV3_Relief' },
+        acolyte:                { key: 'm1sdusv2lite',  note: 'Custom_AI_HybridV3_Relief' },
+        sentinel:               { key: 'm1sdusv2lite',  note: 'Custom_AI_HybridV3_Relief' },
+        lordaeronsky:           { key: 'm1sdusv2lite',  note: 'Custom_AI_HybridV3_Relief' },
+        rootsbuild:             { key: 'm1sdusv2lite',  note: 'Custom_AI_HybridV3_Relief' },
+        ashentree:              { key: 'm1ultrasharp',  note: 'Custom_AI_HybridV3_Relief' },
+        btnacolyte:             { key: 'm1sdtexdat2',   note: 'Custom_AI_HybridV3_Relief' },
+        uigold:                 { key: 'm1illustdat2',  note: 'Custom_AI_HybridV3_Relief' },
+        fx_elwynnpoppy2skin:    { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_grasstuft:           { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_human_upgrade_armor: { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_humancursor:         { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_infocard_banshee:    { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_infocard_gold:       { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_infocard_sorceress:  { key: 'm1ultrasharp',  note: 'Custom_FX_Particles' },
+        fx_minimap_circleofpower: { key: 'm1ultrasharp', note: 'Custom_FX_Particles' },
+      };
 
       function getDefaultLeftKey(pair) {
         if (!pair || !pair.variants.length) return null;
@@ -1582,6 +1673,15 @@
           const badges = document.createElement('div');
           badges.className = 'pair-item-badges';
 
+          const hdInfo = ACTIVE_HD_MAP[pair.id];
+          if (hdInfo) {
+            const hdBadge = document.createElement('span');
+            hdBadge.className = 'badge badge-hd';
+            hdBadge.textContent = '⚡ HD';
+            hdBadge.title = `Actif en Mode HD : ${getVariantLabel(pair, hdInfo.key)} (${hdInfo.note})`;
+            badges.appendChild(hdBadge);
+          }
+
           if (status === 'approved' && entry && entry.selectedVariant) {
             const vBadge = document.createElement('span');
             vBadge.className = 'badge badge-variant';
@@ -1692,23 +1792,36 @@
         }
       }
 
-      function renderChipGroup(container, variants, activeKey, activeClass, onSelect) {
+      function renderChipGroup(container, variants, activeKey, activeClass, onSelect, hdInfo) {
         container.innerHTML = '';
         for (const v of variants) {
           const isNew = NEW_VARIANTS.has(v.key);
+          const isHd = Boolean(hdInfo && v.key === hdInfo.key);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'variant-chip' + (v.key === activeKey ? ' ' + activeClass : '') + (isNew ? ' is-new' : '');
+          btn.className = 'variant-chip'
+            + (v.key === activeKey ? ' ' + activeClass : '')
+            + (isNew ? ' is-new' : '')
+            + (isHd ? ' is-hd' : '');
           const lbl = document.createElement('span');
           lbl.textContent = v.label;
           btn.appendChild(lbl);
+          if (isHd) {
+            const hdTag = document.createElement('span');
+            hdTag.className = 'hd-tag';
+            hdTag.textContent = '⚡ HD';
+            btn.appendChild(hdTag);
+          }
           if (isNew) {
             const tag = document.createElement('span');
             tag.className = 'new-tag';
             tag.textContent = 'NEW';
             btn.appendChild(tag);
           }
-          btn.title = isNew ? `${v.label} (nouveau modèle)` : v.label;
+          const tips = [];
+          if (isHd) tips.push(`Actif en Mode HD (${hdInfo.note})`);
+          if (isNew) tips.push('nouveau modèle');
+          btn.title = tips.length ? `${v.label} — ${tips.join(' · ')}` : v.label;
           btn.addEventListener('click', () => onSelect(v.key));
           container.appendChild(btn);
         }
@@ -1735,24 +1848,26 @@
           return;
         }
 
+        const hdInfo = ACTIVE_HD_MAP[pair.id] || null;
+
         renderChipGroup(el.leftVariantGroup, pair.variants, state.leftVariantKey, 'active-left', (key) => {
           state.leftVariantKey = key;
           autoSelectRetainedVariant(pair);
           renderVariantSelectors(pair);
           loadComparisonImages(pair);
-        });
+        }, hdInfo);
 
         renderChipGroup(el.rightVariantGroup, pair.variants, state.rightVariantKey, 'active-right', (key) => {
           state.rightVariantKey = key;
           autoSelectRetainedVariant(pair);
           renderVariantSelectors(pair);
           loadComparisonImages(pair);
-        });
+        }, hdInfo);
 
         renderChipGroup(el.retainedVariantGroup, pair.variants, state.retainedVariantKey, 'active-retained', (key) => {
           state.retainedVariantKey = key;
           renderVariantSelectors(pair);
-        });
+        }, hdInfo);
       }
 
       function loadComparisonImages(pair) {
@@ -1761,10 +1876,13 @@
         const rightVar = getVariantByKey(pair, state.rightVariantKey) || pair.variants[0];
         if (!leftVar || !rightVar) return;
 
-        el.leftPaneLabel.textContent = leftVar.label;
-        el.rightPaneLabel.textContent = rightVar.label;
-        el.splitLeftLabel.textContent = leftVar.label;
-        el.splitRightLabel.textContent = rightVar.label;
+        const hdInfo = ACTIVE_HD_MAP[pair.id] || null;
+        const leftText = leftVar.label + (hdInfo && leftVar.key === hdInfo.key ? ' ⚡ HD' : '');
+        const rightText = rightVar.label + (hdInfo && rightVar.key === hdInfo.key ? ' ⚡ HD' : '');
+        el.leftPaneLabel.textContent = leftText;
+        el.rightPaneLabel.textContent = rightText;
+        el.splitLeftLabel.textContent = leftText;
+        el.splitRightLabel.textContent = rightText;
 
         state.leftDims = { w: 0, h: 0 };
         state.rightDims = { w: 0, h: 0 };
@@ -1802,6 +1920,16 @@
         el.currentBadge.className = 'badge badge-' + status;
         el.currentBadge.textContent = STATUS_LABELS[status] || STATUS_LABELS.pending;
         el.currentBadge.classList.remove('hidden');
+
+        const hdInfo = pair ? ACTIVE_HD_MAP[pair.id] : null;
+        if (hdInfo && el.currentHdBadge) {
+          const hdLabel = getVariantLabel(pair, hdInfo.key);
+          el.currentHdBadge.textContent = `⚡ HD : ${hdLabel}`;
+          el.currentHdBadge.title = `Actif dans le Mode HD (${hdInfo.note})`;
+          el.currentHdBadge.classList.remove('hidden');
+        } else if (el.currentHdBadge) {
+          el.currentHdBadge.classList.add('hidden');
+        }
 
         if (status === 'approved' && entry && entry.selectedVariant) {
           el.currentVariantBadge.textContent = getVariantLabel(pair, entry.selectedVariant);
@@ -1996,6 +2124,7 @@
           el.currentTitle.textContent = 'Aucune texture sélectionnée';
           renderAssetInfo(null);
           el.currentBadge.classList.add('hidden');
+          if (el.currentHdBadge) el.currentHdBadge.classList.add('hidden');
           el.currentVariantBadge.classList.add('hidden');
           el.dimsInfo.classList.add('hidden');
           el.commentInput.value = '';
@@ -2250,7 +2379,19 @@
           foot.className = 'mosaic-foot';
           const title = document.createElement('span');
           title.className = 'mosaic-title';
-          title.textContent = state.mosaicBlind ? ('Variante #' + (pos + 1)) : v.label;
+          const hdInfo = ACTIVE_HD_MAP[pair.id] || null;
+          if (state.mosaicBlind) {
+            title.textContent = 'Variante #' + (pos + 1);
+          } else {
+            title.textContent = v.label;
+            if (hdInfo && v.key === hdInfo.key) {
+              const hdTag = document.createElement('span');
+              hdTag.className = 'hd-tag';
+              hdTag.textContent = '⚡ HD';
+              hdTag.title = `Actif en Mode HD (${hdInfo.note})`;
+              title.appendChild(hdTag);
+            }
+          }
 
           const actions = document.createElement('div');
           actions.className = 'mosaic-actions';

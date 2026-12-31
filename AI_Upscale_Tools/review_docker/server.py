@@ -54,6 +54,17 @@ VARIANT_LABELS = {
     "m1sdusv2": "M1 SkinDetail+USv2 (DAT2)",
     "m1sdnomos8k": "M1 SkinDetail+Nomos8kDAT",
     "m1pbrifyv4": "M1 PBRify v4 (DAT2)",
+    "m1pbrnormrelief": "Iter1 · PBRifyV4 + Relief Normal/Height IA",
+    "m1bldgds8s18": "Iter1 · PBRifyV4 + DS8 Tile (0.18)",
+    "m1bldgds8s24": "Iter1 · PBRifyV4 + DS8 Tile (0.24)",
+    "m1bldgds8blend": "Iter1 · Blend DS8/PBRifyV4 (55/45)",
+    "m1bldgsdxl": "Iter1 · PBRifyV4 + DreamShaper XL Tile",
+    "m1charpbrrelief": "Iter2 · USv2Lite + Relief Normal/Height IA",
+    "m1chards8s15": "Iter2 · CavityMed + DS8 Tile (0.15)",
+    "m1charsdxl18": "Iter2 · CavityMed + SDXL Turbo (0.18)",
+    "m1charsdxl25": "Iter2 · CavityMed + SDXL Turbo (0.25)",
+    "m1charsdxlblend": "Iter2 · Blend SDXL/CavityMed (50/50)",
+    "m1charsdxlcav": "Iter2 · SDXL (0.18) + Cavity Soft",
     "m1hat": "M1 Real-HAT-GAN",
     "m1ground": "M1 4x Ground",
     "m1realmisc": "M1 Realistic Misc",
@@ -200,6 +211,11 @@ class ReviewHandler(BaseHTTPRequestHandler):
             entry["selectedVariant"] = payload["selectedVariant"]
         elif existing.get("selectedVariant"):
             entry["selectedVariant"] = existing["selectedVariant"]
+
+        if payload.get("selectedTexture"):
+            entry["selectedTexture"] = payload["selectedTexture"]
+        elif existing.get("selectedTexture"):
+            entry["selectedTexture"] = existing["selectedTexture"]
 
         votes = dict(existing.get("votes", {})) if isinstance(existing.get("votes"), dict) else {}
         if isinstance(payload.get("votes"), dict):

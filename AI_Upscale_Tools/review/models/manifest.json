@@ -32,6 +32,21 @@
         "url": "/models/rifleman/texture_cavity_med.png"
       },
       {
+        "key": "iter2_sdxl18",
+        "label": "Iter2 · SDXL Turbo (0.18)",
+        "url": "/models/rifleman/texture_iter2_sdxl18.png"
+      },
+      {
+        "key": "iter2_sdxlcav",
+        "label": "Iter2 · SDXL (0.18) + Cavity Soft",
+        "url": "/models/rifleman/texture_iter2_sdxlcav.png"
+      },
+      {
+        "key": "iter2_sdxlblend",
+        "label": "Iter2 · Blend SDXL/CavityMed (50/50)",
+        "url": "/models/rifleman/texture_iter2_sdxlblend.png"
+      },
+      {
         "key": "none",
         "label": "Aucune (couleur unie)",
         "url": ""
@@ -62,10 +77,32 @@
         "key": "sharp_v2",
         "label": "Sharp-Aware V2",
         "url": "/models/rifleman/sharp_v2.json"
+      },
+      {
+        "key": "sharp_v3_x16",
+        "label": "Iter3 · Sharp-Aware V3 (×16)",
+        "url": "/models/rifleman/sharp_v3_x16.json"
+      },
+      {
+        "key": "disp_ai_soft",
+        "label": "Iter3 · V3 ×16 + Disp IA doux",
+        "url": "/models/rifleman/disp_ai_soft.json"
+      },
+      {
+        "key": "disp_ai_med",
+        "label": "Iter3 · V3 ×16 + Disp IA moyen",
+        "url": "/models/rifleman/disp_ai_med.json"
+      },
+      {
+        "key": "disp_ai_normal",
+        "label": "Iter3 · V3 ×16 + Disp + Normales IA",
+        "url": "/models/rifleman/disp_ai_normal.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "rifleman_portrait",
@@ -122,8 +159,10 @@
         "url": "/models/rifleman_portrait/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "footman",
@@ -190,8 +229,10 @@
         "url": "/models/footman/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "heropaladin",
@@ -246,10 +287,32 @@
         "key": "sharp_v2",
         "label": "Sharp-Aware V2",
         "url": "/models/heropaladin/sharp_v2.json"
+      },
+      {
+        "key": "sharp_v3_x16",
+        "label": "Iter3 · Sharp-Aware V3 (×16)",
+        "url": "/models/heropaladin/sharp_v3_x16.json"
+      },
+      {
+        "key": "disp_ai_soft",
+        "label": "Iter3 · V3 ×16 + Disp IA doux",
+        "url": "/models/heropaladin/disp_ai_soft.json"
+      },
+      {
+        "key": "disp_ai_med",
+        "label": "Iter3 · V3 ×16 + Disp IA moyen",
+        "url": "/models/heropaladin/disp_ai_med.json"
+      },
+      {
+        "key": "disp_ai_normal",
+        "label": "Iter3 · V3 ×16 + Disp + Normales IA",
+        "url": "/models/heropaladin/disp_ai_normal.json"
       }
     ],
     "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "blackTransparent": false,
+    "activeHdVariant": "sharp_v2",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "grunt",
@@ -306,8 +369,10 @@
         "url": "/models/grunt/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "huntress",
@@ -364,8 +429,10 @@
         "url": "/models/huntress/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "acolyte",
@@ -422,8 +489,10 @@
         "url": "/models/acolyte/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "frostwyrm",
@@ -480,8 +549,10 @@
         "url": "/models/frostwyrm/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "townhall",
@@ -549,7 +620,9 @@
       }
     ],
     "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "blackTransparent": false,
+    "activeHdVariant": "sharp_v2",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "altarofkings",
@@ -617,7 +690,9 @@
       }
     ],
     "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "blackTransparent": false,
+    "activeHdVariant": "sharp_v2",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "moonwell",
@@ -674,8 +749,10 @@
         "url": "/models/moonwell/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": false
+    "defaultVariant": "loop_strong",
+    "blackTransparent": false,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   },
   {
     "id": "ashentree0",
@@ -732,7 +809,9 @@
         "url": "/models/ashentree0/sharp_v2.json"
       }
     ],
-    "defaultVariant": "sharp_v2",
-    "blackTransparent": true
+    "defaultVariant": "loop_strong",
+    "blackTransparent": true,
+    "activeHdVariant": "loop_strong",
+    "activeHdTexture": "v3_relief"
   }
 ]

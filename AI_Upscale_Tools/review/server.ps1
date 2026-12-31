@@ -102,6 +102,17 @@ function Get-VariantInfo {
         'm1realmisc50'  { return @{ key = 'm1realmisc50';  label = 'M1 Realistic Misc 50/50';    order = 17 } }
         'm1dreamshaper' { return @{ key = 'm1dreamshaper'; label = 'M1 DreamShaper Tile (0.25)'; order = 18 } }
         'm1dreamshaperfast' { return @{ key = 'm1dreamshaperfast'; label = 'M1 DreamShaper Fast (fp16)'; order = 19 } }
+        'm1pbrnormrelief'   { return @{ key = 'm1pbrnormrelief';   label = 'Iter1 · PBRifyV4 + Relief Normal/Height IA'; order = 20 } }
+        'm1bldgds8s18'      { return @{ key = 'm1bldgds8s18';      label = 'Iter1 · PBRifyV4 + DS8 Tile (0.18)'; order = 21 } }
+        'm1bldgds8s24'      { return @{ key = 'm1bldgds8s24';      label = 'Iter1 · PBRifyV4 + DS8 Tile (0.24)'; order = 22 } }
+        'm1bldgds8blend'    { return @{ key = 'm1bldgds8blend';    label = 'Iter1 · Blend DS8/PBRifyV4 (55/45)'; order = 23 } }
+        'm1bldgsdxl'        { return @{ key = 'm1bldgsdxl';        label = 'Iter1 · PBRifyV4 + DreamShaper XL Tile'; order = 24 } }
+        'm1charpbrrelief'   { return @{ key = 'm1charpbrrelief';   label = 'Iter2 · USv2Lite + Relief Normal/Height IA'; order = 25 } }
+        'm1chards8s15'      { return @{ key = 'm1chards8s15';      label = 'Iter2 · CavityMed + DS8 Tile (0.15)'; order = 26 } }
+        'm1charsdxl18'      { return @{ key = 'm1charsdxl18';      label = 'Iter2 · CavityMed + SDXL Turbo (0.18)'; order = 27 } }
+        'm1charsdxl25'      { return @{ key = 'm1charsdxl25';      label = 'Iter2 · CavityMed + SDXL Turbo (0.25)'; order = 28 } }
+        'm1charsdxlblend'   { return @{ key = 'm1charsdxlblend';   label = 'Iter2 · Blend SDXL/CavityMed (50/50)'; order = 29 } }
+        'm1charsdxlcav'     { return @{ key = 'm1charsdxlcav';     label = 'Iter2 · SDXL (0.18) + Cavity Soft'; order = 30 } }
         default {
             $pretty = ($k -replace '[-_]+', ' ').Trim()
             if ([string]::IsNullOrWhiteSpace($pretty)) {

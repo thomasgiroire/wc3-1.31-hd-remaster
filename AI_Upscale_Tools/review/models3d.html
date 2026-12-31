@@ -17,6 +17,14 @@
       --accent: #d4a84f;
       --accent-soft: rgba(212, 168, 79, 0.14);
       --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --green-border: rgba(34, 197, 94, 0.45);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --red-border: rgba(239, 68, 68, 0.45);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.4);
       --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       --font-mono: Consolas, "Cascadia Code", monospace;
     }
@@ -69,18 +77,86 @@
       max-height: 270px; overflow-y: auto;
     }
     .model-item {
-      padding: 10px 12px; border-radius: 7px;
+      padding: 9px 11px; border-radius: 7px;
       border: 1px solid transparent; background: transparent;
       color: var(--text); text-align: left; cursor: pointer;
       transition: all 0.12s;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .model-item:hover { background: var(--bg-hover); }
     .model-item.active {
       background: var(--accent-soft);
       border-color: rgba(212, 168, 79, 0.45);
     }
-    .model-item .name { font-weight: 600; font-size: 13px; }
-    .model-item .cat { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .model-item .info { min-width: 0; flex: 1; }
+    .model-item .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .model-item .cat { font-size: 11px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .model-item .ret-badge {
+      display: inline-block; margin-top: 3px; padding: 1px 6px;
+      font-size: 10px; font-family: var(--font-mono);
+      color: var(--accent); background: var(--accent-soft);
+      border: 1px solid rgba(212, 168, 79, 0.35); border-radius: 4px;
+    }
+    .model-item .meta-badges {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px;
+    }
+    .model-item .meta-badges .ret-badge { margin-top: 0; }
+    .hd-badge, .hd-tag {
+      display: inline-flex; align-items: center; gap: 2px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .hd-badge {
+      padding: 1px 6px; font-size: 9.5px; font-family: var(--font-mono);
+    }
+    .hd-tag {
+      padding: 0 5px; font-size: 9px; margin-left: 4px; vertical-align: middle;
+    }
+    .chip-btn.is-hd {
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .chip-btn.is-hd.active {
+      border-color: var(--accent);
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+      background: var(--amber); box-shadow: 0 0 0 2px var(--amber-bg);
+    }
+    .status-dot.approved { background: var(--green); box-shadow: 0 0 0 2px var(--green-bg); }
+    .status-dot.rejected { background: var(--red); box-shadow: 0 0 0 2px var(--red-bg); }
+    .status-dot.pending { background: var(--amber); box-shadow: 0 0 0 2px var(--amber-bg); }
+
+    .fb-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      margin: 10px 0 6px;
+    }
+    .fb-stat {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 3px; text-align: center;
+    }
+    .fb-stat .v { display: block; font-size: 13px; font-weight: 700; font-family: var(--font-mono); }
+    .fb-stat .l { display: block; font-size: 9px; color: var(--text-muted); margin-top: 1px; }
+    .fb-stat.approved .v { color: var(--green); }
+    .fb-stat.rejected .v { color: var(--red); }
+    .fb-stat.pending .v { color: var(--amber); }
+
+    .fb-filters {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .fb-filter-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 5px;
+      padding: 4px 2px; font-size: 10px; cursor: pointer;
+    }
+    .fb-filter-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .fb-filter-btn.active {
+      border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
+    }
 
     .stats-card {
       margin: 4px 12px 10px; padding: 10px 12px;
@@ -227,11 +303,94 @@
     }
 
     .game-path {
-      padding: 6px 14px; font-family: var(--font-mono); font-size: 11px;
+      padding: 5px 14px; font-family: var(--font-mono); font-size: 11px;
       color: var(--text-muted); background: var(--bg-panel);
       border-top: 1px solid var(--border);
       display: flex; justify-content: space-between;
     }
+
+    /* Feedback bar (aligned with textures.html, compact for WebGL stage) */
+    .feedback-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 9px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .comment-wrap {
+      display: flex; flex-direction: column; gap: 5px; min-width: 0;
+    }
+    .retained-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .retained-group {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .retained-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .variant-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      background: var(--bg-elevated); color: var(--text-muted);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; cursor: pointer;
+      transition: all 0.12s;
+    }
+    .chip-btn:hover { background: var(--bg-hover); color: var(--text); border-color: var(--border-strong); }
+    .chip-btn.active {
+      background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600;
+    }
+    .save-status {
+      font-size: 11px; color: var(--text-muted); white-space: nowrap;
+    }
+    .save-status.error { color: var(--red); }
+    .save-status.saved { color: var(--green); }
+    .comment-input {
+      width: 100%; height: 48px; resize: vertical; min-height: 36px; max-height: 110px;
+      background: var(--bg-app); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 9px; font-family: var(--font-sans); font-size: 12px;
+      outline: none;
+    }
+    .comment-input:focus { border-color: var(--accent); }
+    .actions-col {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .decision-row, .nav-row {
+      display: flex; gap: 5px;
+    }
+    .btn {
+      background: var(--bg-elevated); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; font-weight: 500; flex: 1; }
+    .btn-approve {
+      flex: 1; background: var(--green-bg); border-color: var(--green-border); color: #86efac;
+    }
+    .btn-approve:hover:not(:disabled) { background: rgba(34, 197, 94, 0.25); }
+    .btn-approve.active { background: var(--green); color: #06210f; border-color: var(--green); }
+    .btn-reject {
+      flex: 1; background: var(--red-bg); border-color: var(--red-border); color: #fca5a5;
+    }
+    .btn-reject:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+    .btn-reject.active { background: var(--red); color: #2b0909; border-color: var(--red); }
+    .status-pill {
+      display: inline-block; padding: 1px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 600; border: 1px solid var(--border);
+      background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border);
+      margin-left: 6px;
+    }
+    .status-pill.approved { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .status-pill.rejected { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .offline-pill {
+      font-size: 10px; padding: 2px 6px; border-radius: 999px;
+      color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border);
+    }
+    .offline-pill.hidden { display: none; }
   </style>
 </head>
 <body>
@@ -240,8 +399,21 @@
       <div class="sidebar-header">
         <div class="brand-row">
           <h1>Comparateur 3D MDX</h1>
+          <span id="connBadge" class="offline-pill hidden">Local</span>
         </div>
         <a class="back-link" href="/index.html">← Revue Textures</a>
+        <div class="fb-stats">
+          <div class="fb-stat"><span id="statTotal" class="v">0</span><span class="l">Total</span></div>
+          <div class="fb-stat pending"><span id="statPending" class="v">0</span><span class="l">Attente</span></div>
+          <div class="fb-stat approved"><span id="statApproved" class="v">0</span><span class="l">OK</span></div>
+          <div class="fb-stat rejected"><span id="statRejected" class="v">0</span><span class="l">Non</span></div>
+        </div>
+        <div class="fb-filters" id="filterBar">
+          <button class="fb-filter-btn active" data-filter="all" type="button">Tous</button>
+          <button class="fb-filter-btn" data-filter="pending" type="button">Attente</button>
+          <button class="fb-filter-btn" data-filter="approved" type="button">OK</button>
+          <button class="fb-filter-btn" data-filter="rejected" type="button">Non</button>
+        </div>
       </div>
 
       <div class="section-title">Modèles test</div>
@@ -288,13 +460,13 @@
         <button id="btnWire" class="tb-btn">Fil de fer</button>
         <button id="btnBlackAlpha" class="tb-btn" title="Rendre le fond noir transparent (utile pour les arbres/feuillages)">Noir = transparent</button>
         <div class="tb-sep"></div>
-        <button id="btnLayout" class="tb-btn" title="Basculer entre Côte à côte et Superposé avec curseur">Superposé (Curseur)</button>
+        <button id="btnLayout" class="tb-btn active" title="Basculer entre Côte à côte et Superposé avec curseur">Côte à côte</button>
         <button id="btnSync" class="tb-btn active">Caméras liées</button>
         <button id="btnAutoRot" class="tb-btn">Rotation</button>
         <button id="btnReset" class="tb-btn">Reset caméra</button>
       </div>
 
-      <div id="viewports" class="viewports">
+      <div id="viewports" class="viewports split-mode">
         <div id="vpA" class="vp">
           <canvas id="canvasA"></canvas>
           <div class="vp-badge">
@@ -312,6 +484,42 @@
         </div>
         <div id="splitHandle" class="split-handle" title="Glisser pour comparer A / B"></div>
       </div>
+
+      <footer class="feedback-bar">
+        <div class="comment-wrap">
+          <div class="retained-row">
+            <div class="retained-group">
+              <span class="retained-label">Modèle 3D retenu :</span>
+              <div id="retainedVariantGroup" class="variant-chips" role="group" aria-label="Modèle 3D retenu"></div>
+              <span id="activeStatusPill" class="status-pill">En attente</span>
+            </div>
+            <span id="saveStatus" class="save-status"></span>
+          </div>
+          <div class="retained-row">
+            <div class="retained-group">
+              <span class="retained-label">Texture retenue :</span>
+              <div id="retainedTextureGroup" class="variant-chips" role="group" aria-label="Texture retenue"></div>
+            </div>
+          </div>
+          <textarea
+            id="commentInput"
+            class="comment-input"
+            placeholder="Notes sur le maillage, le lissage, les arêtes, la texture associée ou les artefacts... (Ctrl/Cmd+Entrée pour sauvegarder)"
+            disabled
+          ></textarea>
+        </div>
+        <div class="actions-col">
+          <div class="decision-row">
+            <button id="approveBtn" class="btn btn-approve" type="button" disabled title="Raccourci : A">Approuver</button>
+            <button id="rejectBtn" class="btn btn-reject" type="button" disabled title="Raccourci : R">Rejeter</button>
+          </div>
+          <div class="nav-row">
+            <button id="resetBtn" class="btn btn-sm" type="button" disabled>En attente</button>
+            <button id="prevBtn" class="btn btn-sm" type="button" disabled title="Modèle précédent (↑)">◀ Préc.</button>
+            <button id="nextBtn" class="btn btn-sm" type="button" disabled title="Modèle suivant (↓)">Suiv. ▶</button>
+          </div>
+        </div>
+      </footer>
 
       <div class="game-path">
         <span id="gamePathText">—</span>
@@ -642,8 +850,19 @@
   }
 
   // App state
+  const FB_STORAGE_KEY = 'wc3_model3d_review_feedback_v1';
+  const FB_STATUS_LABELS = {
+    pending: 'En attente',
+    approved: 'Approuvé',
+    rejected: 'Rejeté',
+  };
   let manifest = [];
   let activeModel = null;
+  let feedbackDb = {};
+  let fbFilter = 'all';
+  let retainedVariantKey = null;
+  let retainedTextureKey = null;
+  let offlineMode = window.location.protocol === 'file:';
   let dataCache = new Map();
   let dataA = null, dataB = null;
   let visibleGeosets = new Set();
@@ -668,6 +887,283 @@
   const elFileTexA = document.getElementById('fileTexA');
   const elFileTexB = document.getElementById('fileTexB');
   const elGeosetList = document.getElementById('geosetList');
+  const elRetainedGroup = document.getElementById('retainedVariantGroup');
+  const elRetainedTexGroup = document.getElementById('retainedTextureGroup');
+  const elActiveStatusPill = document.getElementById('activeStatusPill');
+  const elSaveStatus = document.getElementById('saveStatus');
+  const elCommentInput = document.getElementById('commentInput');
+  const elApproveBtn = document.getElementById('approveBtn');
+  const elRejectBtn = document.getElementById('rejectBtn');
+  const elResetBtn = document.getElementById('resetBtn');
+  const elPrevBtn = document.getElementById('prevBtn');
+  const elNextBtn = document.getElementById('nextBtn');
+  const elConnBadge = document.getElementById('connBadge');
+
+  function fbKey(modelId) {
+    return `model3d_${modelId}`;
+  }
+
+  function getModelStatus(modelId) {
+    const entry = feedbackDb[fbKey(modelId)];
+    return (entry && entry.status) ? entry.status : 'pending';
+  }
+
+  function getVariantLabelByKey(model, key) {
+    if (!model || !key) return '';
+    const v = model.variants.find(item => item.key === key);
+    return v ? v.label : key;
+  }
+
+  function getModelTextures(model) {
+    if (!model) return [];
+    if (model.textures && model.textures.length) return model.textures;
+    return model.texture ? [{ key: 'default', label: 'Texture', url: model.texture }] : [];
+  }
+
+  function getTextureLabelByKey(model, key) {
+    if (!model || !key) return '';
+    const t = getModelTextures(model).find(item => item.key === key);
+    return t ? t.label : key;
+  }
+
+  function parseSelection(entry) {
+    if (!entry || typeof entry !== 'object') return { meshKey: null, texKey: null };
+    let meshKey = null;
+    let texKey = entry.selectedTexture || null;
+    const raw = entry.selectedVariant;
+    if (typeof raw === 'string' && raw.length) {
+      if (raw.includes('|')) {
+        const parts = raw.split('|');
+        meshKey = parts[0] || null;
+        if (!texKey && parts[1]) texKey = parts[1];
+      } else {
+        meshKey = raw;
+      }
+    }
+    return { meshKey, texKey };
+  }
+
+  function formatComboLabel(model, meshKey, texKey) {
+    const ml = getVariantLabelByKey(model, meshKey);
+    const tl = texKey ? getTextureLabelByKey(model, texKey) : '';
+    if (ml && tl) return `${ml} + ${tl}`;
+    return ml || tl || '';
+  }
+
+  function setSaveStatus(msg, cls) {
+    elSaveStatus.textContent = msg || '';
+    elSaveStatus.className = 'save-status' + (cls ? ` ${cls}` : '');
+  }
+
+  function saveLocalFeedback() {
+    try {
+      const subset = {};
+      for (const [k, v] of Object.entries(feedbackDb)) {
+        if (k.startsWith('model3d_')) subset[k] = v;
+      }
+      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(subset));
+    } catch (_) {}
+  }
+
+  function loadLocalFeedback() {
+    try {
+      const raw = localStorage.getItem(FB_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return {};
+  }
+
+  function updateFeedbackStats() {
+    let pending = 0, approved = 0, rejected = 0;
+    for (const m of manifest) {
+      const st = getModelStatus(m.id);
+      if (st === 'approved') approved++;
+      else if (st === 'rejected') rejected++;
+      else pending++;
+    }
+    document.getElementById('statTotal').textContent = String(manifest.length);
+    document.getElementById('statPending').textContent = String(pending);
+    document.getElementById('statApproved').textContent = String(approved);
+    document.getElementById('statRejected').textContent = String(rejected);
+  }
+
+  function renderModelList() {
+    elModelList.innerHTML = '';
+    const filtered = manifest.filter(m => fbFilter === 'all' || getModelStatus(m.id) === fbFilter);
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:12px;color:var(--text-muted);font-size:12px;text-align:center;';
+      empty.textContent = 'Aucun modèle pour ce filtre.';
+      elModelList.appendChild(empty);
+      return;
+    }
+    for (const m of filtered) {
+      const st = getModelStatus(m.id);
+      const entry = feedbackDb[fbKey(m.id)];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'model-item' + (activeModel && activeModel.id === m.id ? ' active' : '');
+      btn.dataset.id = m.id;
+      const sel = parseSelection(entry);
+      const comboRetLabel = formatComboLabel(m, sel.meshKey, sel.texKey);
+      const retHtml = comboRetLabel
+        ? `<span class="ret-badge" title="Combinaison retenue : ${comboRetLabel}">${comboRetLabel}</span>`
+        : '';
+      const hdComboLabel = formatComboLabel(m, m.activeHdVariant, m.activeHdTexture);
+      const hdHtml = m.activeHdVariant
+        ? `<span class="hd-badge" title="Actif en Mode HD : ${hdComboLabel}">⚡ HD · ${hdComboLabel}</span>`
+        : '';
+      const badgesRow = (hdHtml || retHtml) ? `<div class="meta-badges">${hdHtml}${retHtml}</div>` : '';
+      btn.innerHTML = `
+        <div class="info">
+          <div class="name">${m.label}</div>
+          <div class="cat">${m.category}</div>
+          ${badgesRow}
+        </div>
+        <span class="status-dot ${st}" title="${FB_STATUS_LABELS[st] || st}"></span>
+      `;
+      btn.addEventListener('click', () => selectModel(m));
+      elModelList.appendChild(btn);
+    }
+  }
+
+  function renderVariantChips() {
+    elRetainedGroup.innerHTML = '';
+    elRetainedTexGroup.innerHTML = '';
+    if (!activeModel) return;
+    for (const v of activeModel.variants) {
+      const isHd = activeModel.activeHdVariant && v.key === activeModel.activeHdVariant;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-btn' + (retainedVariantKey === v.key ? ' active' : '') + (isHd ? ' is-hd' : '');
+      const lbl = document.createElement('span');
+      lbl.textContent = v.label;
+      chip.appendChild(lbl);
+      if (isHd) {
+        const tag = document.createElement('span');
+        tag.className = 'hd-tag';
+        tag.textContent = '⚡ HD';
+        chip.appendChild(tag);
+        chip.title = `${v.label} — actif dans Custom_3D_HybridV2`;
+      }
+      chip.addEventListener('click', () => {
+        retainedVariantKey = v.key;
+        const idx = activeModel.variants.findIndex(item => item.key === v.key);
+        if (idx >= 0 && elSelB.selectedIndex !== idx) {
+          elSelB.selectedIndex = idx;
+          loadVariants(false);
+        }
+        renderVariantChips();
+        setSaveStatus('Combinaison modifiée (non enregistrée)', '');
+      });
+      elRetainedGroup.appendChild(chip);
+    }
+
+    const texList = getModelTextures(activeModel);
+    for (const t of texList) {
+      const isHdTex = activeModel.activeHdTexture && t.key === activeModel.activeHdTexture;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-btn' + (retainedTextureKey === t.key ? ' active' : '') + (isHdTex ? ' is-hd' : '');
+      const lbl = document.createElement('span');
+      lbl.textContent = t.label;
+      chip.appendChild(lbl);
+      if (isHdTex) {
+        const tag = document.createElement('span');
+        tag.className = 'hd-tag';
+        tag.textContent = '⚡ HD';
+        chip.appendChild(tag);
+        chip.title = `${t.label} — actif dans Custom_AI_HybridV3_Relief`;
+      }
+      chip.addEventListener('click', () => {
+        retainedTextureKey = t.key;
+        const idx = Array.from(elTexB.options).findIndex(o => o.dataset.key === t.key);
+        if (idx >= 0 && elTexB.selectedIndex !== idx) {
+          elTexB.selectedIndex = idx;
+        }
+        applyTextureToViewport(vpB, t.url);
+        updateStats();
+        renderVariantChips();
+        setSaveStatus('Combinaison modifiée (non enregistrée)', '');
+      });
+      elRetainedTexGroup.appendChild(chip);
+    }
+  }
+
+  function syncFeedbackUI() {
+    const has = Boolean(activeModel);
+    elCommentInput.disabled = !has;
+    elApproveBtn.disabled = !has;
+    elRejectBtn.disabled = !has;
+    elResetBtn.disabled = !has;
+    elPrevBtn.disabled = !has || manifest.length < 2;
+    elNextBtn.disabled = !has || manifest.length < 2;
+    if (!has) return;
+
+    const entry = feedbackDb[fbKey(activeModel.id)];
+    const st = (entry && entry.status) ? entry.status : 'pending';
+    elActiveStatusPill.textContent = FB_STATUS_LABELS[st] || st;
+    elActiveStatusPill.className = 'status-pill ' + st;
+    elApproveBtn.classList.toggle('active', st === 'approved');
+    elRejectBtn.classList.toggle('active', st === 'rejected');
+    renderVariantChips();
+  }
+
+  async function saveModelFeedback(statusOverride) {
+    if (!activeModel) return;
+    const status = statusOverride || getModelStatus(activeModel.id);
+    const key = fbKey(activeModel.id);
+    const meshKey = retainedVariantKey
+      || (activeModel.variants[elSelB.selectedIndex] ? activeModel.variants[elSelB.selectedIndex].key : '');
+    const texOptB = elTexB.options[elTexB.selectedIndex];
+    const texKey = retainedTextureKey || (texOptB && texOptB.dataset.key ? texOptB.dataset.key : '');
+    const payload = {
+      id: key,
+      status,
+      comment: elCommentInput.value.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    if (meshKey && texKey) {
+      payload.selectedVariant = `${meshKey}|${texKey}`;
+      payload.selectedTexture = texKey;
+    } else if (meshKey) {
+      payload.selectedVariant = meshKey;
+    }
+
+    feedbackDb[key] = payload;
+    saveLocalFeedback();
+    updateFeedbackStats();
+    renderModelList();
+    syncFeedbackUI();
+
+    const comboTxt = formatComboLabel(activeModel, meshKey, texKey);
+    const varTxt = comboTxt ? ` · ${comboTxt}` : '';
+
+    if (offlineMode) {
+      setSaveStatus(`Enregistré localement (${FB_STATUS_LABELS[status]}${varTxt}).`, 'saved');
+      return;
+    }
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setSaveStatus(`Enregistré (${FB_STATUS_LABELS[status]}${varTxt})`, 'saved');
+    } catch (err) {
+      setSaveStatus(`Erreur sauvegarde : ${err.message}`, 'error');
+    }
+  }
+
+  function stepModel(delta) {
+    if (!manifest.length || !activeModel) return;
+    const list = manifest.filter(m => fbFilter === 'all' || getModelStatus(m.id) === fbFilter);
+    const pool = list.length ? list : manifest;
+    const cur = pool.findIndex(m => m.id === activeModel.id);
+    const next = cur >= 0 ? (cur + delta + pool.length) % pool.length : 0;
+    selectModel(pool[next]);
+  }
 
   function applyTextureToViewport(vp, url) {
     if (!url) {
@@ -711,9 +1207,28 @@
     const optB = elSelB.options[elSelB.selectedIndex];
     const texOptA = elTexA.options[elTexA.selectedIndex];
     const texOptB = elTexB.options[elTexB.selectedIndex];
-    document.getElementById('badgeTitleA').textContent = optA ? optA.text : 'A';
+    const hdVarKey = activeModel ? activeModel.activeHdVariant : null;
+    const isAHd = Boolean(hdVarKey && optA && optA.dataset.key === hdVarKey);
+    const isBHd = Boolean(hdVarKey && optB && optB.dataset.key === hdVarKey);
+    const badgeElA = document.getElementById('badgeTitleA');
+    const badgeElB = document.getElementById('badgeTitleB');
+    badgeElA.innerHTML = '';
+    badgeElA.append(document.createTextNode(optA ? (optA.dataset.label || optA.text) : 'A'));
+    if (isAHd) {
+      const tag = document.createElement('span');
+      tag.className = 'hd-tag';
+      tag.textContent = '⚡ HD';
+      badgeElA.append(tag);
+    }
+    badgeElB.innerHTML = '';
+    badgeElB.append(document.createTextNode(optB ? (optB.dataset.label || optB.text) : 'B'));
+    if (isBHd) {
+      const tag = document.createElement('span');
+      tag.className = 'hd-tag';
+      tag.textContent = '⚡ HD';
+      badgeElB.append(tag);
+    }
     document.getElementById('badgeSubA').textContent = `${vA} sommets · ${tA} tris` + (texOptA ? ` · ${texOptA.text}` : '');
-    document.getElementById('badgeTitleB').textContent = optB ? optB.text : 'B';
     document.getElementById('badgeSubB').textContent = `${vB} sommets · ${tB} tris` + (texOptB ? ` · ${texOptB.text}` : '');
   }
 
@@ -778,11 +1293,18 @@
     elSelA.innerHTML = '';
     elSelB.innerHTML = '';
     for (const v of model.variants) {
+      const isHdVar = Boolean(model.activeHdVariant && v.key === model.activeHdVariant);
       const o1 = document.createElement('option');
-      o1.value = v.url; o1.textContent = v.label;
+      o1.value = v.url;
+      o1.dataset.key = v.key;
+      o1.dataset.label = v.label;
+      o1.textContent = isHdVar ? `${v.label} ⚡ HD` : v.label;
       elSelA.appendChild(o1);
       const o2 = document.createElement('option');
-      o2.value = v.url; o2.textContent = v.label;
+      o2.value = v.url;
+      o2.dataset.key = v.key;
+      o2.dataset.label = v.label;
+      o2.textContent = isHdVar ? `${v.label} ⚡ HD` : v.label;
       elSelB.appendChild(o2);
     }
     elSelA.selectedIndex = 0;
@@ -802,17 +1324,47 @@
     elTexA.innerHTML = '';
     elTexB.innerHTML = '';
     for (const t of texList) {
+      const isHdTex = Boolean(model.activeHdTexture && t.key === model.activeHdTexture);
       const t1 = document.createElement('option');
-      t1.value = t.url; t1.textContent = t.label;
+      t1.value = t.url;
+      t1.dataset.key = t.key;
+      t1.textContent = isHdTex ? `${t.label} ⚡ HD` : t.label;
       elTexA.appendChild(t1);
       const t2 = document.createElement('option');
-      t2.value = t.url; t2.textContent = t.label;
+      t2.value = t.url;
+      t2.dataset.key = t.key;
+      t2.textContent = isHdTex ? `${t.label} ⚡ HD` : t.label;
       elTexB.appendChild(t2);
     }
     elTexA.selectedIndex = 0;
-    elTexB.selectedIndex = texList.length > 1 ? 1 : 0;
+    const hdTexIdx = model.activeHdTexture
+      ? texList.findIndex(t => t.key === model.activeHdTexture)
+      : -1;
+    elTexB.selectedIndex = hdTexIdx >= 0 ? hdTexIdx : (texList.length > 1 ? 1 : 0);
     applyTextureToViewport(vpA, elTexA.value);
     applyTextureToViewport(vpB, elTexB.value);
+
+    // Restore feedback state (mesh + texture combination) for this 3D model
+    const entry = feedbackDb[fbKey(model.id)];
+    elCommentInput.value = (entry && typeof entry.comment === 'string') ? entry.comment : '';
+    const sel = parseSelection(entry);
+    if (sel.meshKey && model.variants.some(v => v.key === sel.meshKey)) {
+      retainedVariantKey = sel.meshKey;
+    } else if (model.variants[elSelB.selectedIndex]) {
+      retainedVariantKey = model.variants[elSelB.selectedIndex].key;
+    } else {
+      retainedVariantKey = null;
+    }
+    if (sel.texKey && texList.some(t => t.key === sel.texKey)) {
+      retainedTextureKey = sel.texKey;
+    } else if (texList[elTexB.selectedIndex]) {
+      retainedTextureKey = texList[elTexB.selectedIndex].key;
+    } else {
+      retainedTextureKey = null;
+    }
+    setSaveStatus('', '');
+    renderModelList();
+    syncFeedbackUI();
 
     await loadVariants(true);
   }
@@ -865,12 +1417,12 @@
     btnSync.classList.toggle('active', syncCam);
   });
 
-  // Split-screen overlay slider
+  // Split-screen overlay slider (enabled by default)
   const elViewports = document.getElementById('viewports');
   const elVpB = document.getElementById('vpB');
   const elSplitHandle = document.getElementById('splitHandle');
   const btnLayout = document.getElementById('btnLayout');
-  let splitMode = false;
+  let splitMode = true;
   let splitPct = 50;
 
   function applySplitClip() {
@@ -881,6 +1433,7 @@
       elVpB.style.clipPath = '';
     }
   }
+  applySplitClip();
 
   btnLayout.addEventListener('click', () => {
     splitMode = !splitMode;
@@ -953,18 +1506,62 @@
     requestAnimationFrame(tick);
   }
 
-  async function init() {
-    const res = await fetch('/models/manifest.json');
-    manifest = await res.json();
-    elModelList.innerHTML = '';
-    for (const m of manifest) {
-      const btn = document.createElement('button');
-      btn.className = 'model-item';
-      btn.dataset.id = m.id;
-      btn.innerHTML = `<div class="name">${m.label}</div><div class="cat">${m.category}</div>`;
-      btn.addEventListener('click', () => selectModel(m));
-      elModelList.appendChild(btn);
+  // Feedback controls & shortcuts
+  elApproveBtn.addEventListener('click', () => saveModelFeedback('approved'));
+  elRejectBtn.addEventListener('click', () => saveModelFeedback('rejected'));
+  elResetBtn.addEventListener('click', () => saveModelFeedback('pending'));
+  elPrevBtn.addEventListener('click', () => stepModel(-1));
+  elNextBtn.addEventListener('click', () => stepModel(1));
+  elCommentInput.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      saveModelFeedback(null);
     }
+  });
+  document.querySelectorAll('#filterBar .fb-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#filterBar .fb-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      fbFilter = btn.dataset.filter || 'all';
+      renderModelList();
+    });
+  });
+  window.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+    if (e.key === 'a' || e.key === 'A') { e.preventDefault(); saveModelFeedback('approved'); }
+    else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); saveModelFeedback('rejected'); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); stepModel(-1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); stepModel(1); }
+  });
+
+  async function init() {
+    if (offlineMode) {
+      elConnBadge.classList.remove('hidden');
+      feedbackDb = loadLocalFeedback();
+      const res = await fetch('/models/manifest.json');
+      manifest = await res.json();
+    } else {
+      const [mRes, fRes] = await Promise.all([
+        fetch('/models/manifest.json', { cache: 'no-store' }),
+        fetch('/api/feedback', { cache: 'no-store' }).catch(() => null),
+      ]);
+      manifest = await mRes.json();
+      if (fRes && fRes.ok) {
+        try {
+          const data = await fRes.json();
+          feedbackDb = (data && typeof data === 'object') ? data : {};
+        } catch (_) {
+          feedbackDb = loadLocalFeedback();
+        }
+      } else {
+        offlineMode = true;
+        elConnBadge.classList.remove('hidden');
+        feedbackDb = loadLocalFeedback();
+      }
+    }
+    updateFeedbackStats();
+    renderModelList();
     if (manifest.length) await selectModel(manifest[0]);
     requestAnimationFrame(tick);
   }

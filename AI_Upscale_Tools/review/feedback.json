@@ -15,8 +15,8 @@
   "footman": {
     "id": "footman",
     "status": "approved",
-    "comment": "les cavity modifient la couleur de la peau et barbe bleu vers un brun et blond plus cohérent , avec une préf pour le cavitymed qui semble plus précis. à tester sur un modèle trois pour comparé avec la texture d'origine",
-    "updatedAt": "2026-12-29T17:48:02.934Z",
+    "comment": "les cavitymed est toujours le mieux",
+    "updatedAt": "2026-12-31T17:00:00.000Z",
     "selectedVariant": "cavitymed"
   },
   "acolyte": {
@@ -43,8 +43,8 @@
   "altarofkings": {
     "id": "altarofkings",
     "status": "approved",
-    "comment": "Le cavitymed est mieux que le sdusv2",
-    "updatedAt": "2026-12-29T17:42:33.962Z",
+    "comment": "Le cavitymed est toujours le mieux on change pas",
+    "updatedAt": "2026-12-31T16:21:20.630Z",
     "selectedVariant": "cavitymed"
   },
   "ashengrass": {
@@ -78,8 +78,8 @@
   "cathedral": {
     "id": "cathedral",
     "status": "approved",
-    "comment": "Sdtexdat2 élémine les artefact de usv2lite",
-    "updatedAt": "2026-12-22T18:01:17.140Z",
+    "comment": "Sdtexdat2 toujours le meilleur on change pas",
+    "updatedAt": "2026-12-31T16:22:04.685Z",
     "selectedVariant": "m1sdtexdat2"
   },
   "lordaeronsky": {
@@ -186,5 +186,33 @@
     "comment": "",
     "updatedAt": "2026-12-30T20:45:48.898Z",
     "selectedVariant": "m1pbrifyv4"
+  },
+  "rifleman": {
+    "id": "rifleman",
+    "status": "approved",
+    "comment": "Cavitymed est toujours très bien, le \"+ ds8 Tile est équivalent",
+    "updatedAt": "2026-12-31T16:43:07.079Z",
+    "selectedVariant": "cavitymed"
+  },
+  "model3d_rifleman": {
+    "id": "model3d_rifleman",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-31T16:46:04.042Z",
+    "selectedVariant": "loop_strong|v3_relief"
+  },
+  "model3d_rifleman_portrait": {
+    "id": "model3d_rifleman_portrait",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-31T16:46:18.200Z",
+    "selectedVariant": "loop_strong|v3_relief"
+  },
+  "model3d_heropaladin": {
+    "id": "model3d_heropaladin",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-31T16:49:20.476Z",
+    "selectedVariant": "sharp_v2|v3_relief"
   }
 }
