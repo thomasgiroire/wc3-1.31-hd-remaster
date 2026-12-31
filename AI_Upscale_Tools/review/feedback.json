@@ -57,9 +57,9 @@
   "cavebrick": {
     "id": "cavebrick",
     "status": "approved",
-    "comment": "sdnomo 8K fait un peu mieux que nomo 8Kdat, mais le sdtexdat2 me parais plus net avec le lissage qu'il pose",
-    "updatedAt": "2026-12-22T18:03:03.291Z",
-    "selectedVariant": "m1sdtexdat2"
+    "comment": "",
+    "updatedAt": "2026-12-30T20:44:24.935Z",
+    "selectedVariant": "m1pbrifyv4"
   },
   "ashenrocks": {
     "id": "ashenrocks",
@@ -158,5 +158,33 @@
     "comment": "parfait",
     "updatedAt": "2026-12-29T18:15:19.973Z",
     "selectedVariant": "m1ultrasharp"
+  },
+  "lordsdirt": {
+    "id": "lordsdirt",
+    "status": "approved",
+    "comment": "Dreamshaper est top !!  Hat donne un effet dessin , pbrifyv4 le texturé d'origine avec l'effet crayonné sur les gros éléments ,",
+    "updatedAt": "2026-12-30T20:45:23.839Z",
+    "selectedVariant": "m1dreamshaper"
+  },
+  "lordsgrass": {
+    "id": "lordsgrass",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-30T12:52:14.043Z",
+    "selectedVariant": "m1dreamshaper"
+  },
+  "lordscliffdirt": {
+    "id": "lordscliffdirt",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-30T20:47:18.067Z",
+    "selectedVariant": "m1dreamshaper"
+  },
+  "lordsrock": {
+    "id": "lordsrock",
+    "status": "approved",
+    "comment": "",
+    "updatedAt": "2026-12-30T20:45:48.898Z",
+    "selectedVariant": "m1pbrifyv4"
   }
 }

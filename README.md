@@ -18,7 +18,7 @@ Retour d'expérience (REX) et pipeline reproductible pour moderniser **Warcraft 
 
 ## 2. Comparaison Avant / Après (en jeu)
 
-Comparaison directe sur une même scène en jeu entre **Warcraft III 1.31.1 Original (SD)** et le pack complet **Remaster HD** (`Custom_AI_HybridV3_Relief` + `Custom_3D_HybridV2` + `Custom_FX_Particles`).
+Comparaison directe sur une même scène en jeu entre **Warcraft III 1.31.1 Original (SD)** et le pack complet **Remaster HD** (`Custom_AI_HybridV3_Relief` + **Terrain V3** `PBRify V4 / DreamShaper Tile` + `Custom_3D_HybridV2` + `Custom_FX_Particles`).
 
 ### Vue d'ensemble
 
@@ -42,8 +42,8 @@ Détails des pierres, des bannières, des portes en bois et des troncs/feuillage
 
 ![Comparaison Avant/Après zoomée sur la Caserne et les arbres](docs/media/compare_zoom_barracks.png)
 
-#### Fermes & Terrain (`buildings/` + `terrainart/`)
-Chaume des toits, colombages, pavés au pied des fermes, brins d'herbe et transitions terre/herbe.
+#### Fermes & Terrain (`buildings/` + `terrainart/` Terrain V3)
+Chaume des toits, colombages, pavés au pied des fermes, et nouveau pipeline **Terrain V3** (`4x-PBRify_UpscalerV4` → `dreamshaper-8` ControlNet Tile sur les sols organiques/herbes/falaises, `4x-PBRify_UpscalerV4` sur les pierres/dalles) offrant un rendu *hand-painted* organique sans effet plastique.
 
 ![Comparaison Avant/Après zoomée sur les Fermes et le terrain](docs/media/compare_zoom_farms_terrain.png)
 
@@ -112,15 +112,16 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
    - *Itération 1 (`m1_batch_ultrasharp.py`)* : `4x-UltraSharp.pth` sur Apple Silicon (MPS) — retenu après revue pour sa netteté fidèle et sa rapidité (~42 min pour 5 558 textures).
    - *Itération 2 (`m1_batch_hybrid_v2.py`)* : pipeline hybride construit à partir des retours d'annotation, avec correction du canal alpha (`alpha_fixed=880`).
    - *Itération 3 (`v3_cavity_relief.py`)* : ajout de relief/cavité validé par comparaison visuelle pour accentuer les détails sans sur-contraster.
+   - *Itération 4 — Terrain V3 (`m1_batch_terrain_v3.py` & `deploy_terrain_v3_blp1.py`)* : remplacement du terrain lissé par `4x-PBRify_UpscalerV4` sur les pierres/dalles (`68` textures) et `4x-PBRify_UpscalerV4` → `dreamshaper-8` ControlNet Tile (`99` sols organiques `terrainart/` & falaises `256×256` avec tuilage *cosine* sans couture et préservation du masque noir).
 
-   **Matrice d'upscale IA par catégorie (base V2 `m1_batch_hybrid_v2.py`, puis passe relief V3 `v3_cavity_relief.py`) :**
+   **Matrice d'upscale IA par catégorie (base V2 `m1_batch_hybrid_v2.py` + Terrain V3 + passe relief V3) :**
 
    | Catégorie / Dossier | Pipeline | Modèle(s) utilisé(s) |
    | :--- | :--- | :--- |
    | `units/` | `m1sdusv2lite` | `1x SkinDiffDetail` → `4x UltraSharpV2_Lite` |
    | `buildings/` | `m1sdusv2` | `1x SkinDiffDetail` → `4x UltraSharpV2 DAT2` |
-   | `terrainart/` (pierre / falaise / mur) | `m1sdtexdat2` | `1x SkinDiffDetail` → `4x TextureDAT2_otf` |
-   | `terrainart/` (autres) | `m1usv2lite` | `4x UltraSharpV2_Lite` |
+   | `terrainart/` (pierre / brique / dalle) | `m1pbrifyv4` | `4x-PBRify_UpscalerV4` |
+   | `terrainart/` (sols organiques) & `replaceabletextures/*cliff*` | `m1pbrifyv4` → `m1dreamshaper` | `4x-PBRify_UpscalerV4` → `Lykon/dreamshaper-8` + `control_v11f1e_sd15_tile` |
    | `doodads/` (arbres `*tree*`) | `m1ultrasharp` | `4x-UltraSharp.pth` |
    | `ui/` | `m1illustdat2` | `4x IllustrationJaNai_V1_DAT2_190k` |
 3. **Reconversion BLP1** (`AI_Upscale_Tools/batch_png_to_blp1.py` & `build_v3_blp1_pack.py`) :
@@ -155,6 +156,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 - `AI_Upscale_Tools/m1_batch_ultrasharp.py` — Upscale `4x-UltraSharp` (MPS)
 - `AI_Upscale_Tools/m1_batch_hybrid_v2.py` — Upscale `HybridV2` + fix alpha
 - `AI_Upscale_Tools/v3_cavity_relief.py` & `build_v3_blp1_pack.py` — Relief V3 + pack BLP1
+- `AI_Upscale_Tools/m1_batch_terrain_v3.py` & `deploy_terrain_v3_blp1.py` — Pipeline Terrain V3 multi-machine (`PBRify V4` + `DreamShaper Tile`) & publication BLP1/NAS/Mac
 - `AI_Upscale_Tools/batch_png_to_blp1.py` — Conversion `.png` → `.blp` (BLP1)
 - `AI_Upscale_Tools/upscale_movies.py` & [UPSCALING_MOVIES_GUIDE.md](AI_Upscale_Tools/UPSCALING_MOVIES_GUIDE.md) — Upscale des 9 cinématiques `.avi` (`PBRify SPANv4`, VP9 `Profile 0`)
 - `AI_Upscale_Tools/review/` — Interface web de revue (`index.html`, `textures.html`, `models3d.html`, `movies.html`)

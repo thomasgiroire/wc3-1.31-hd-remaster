@@ -1,5 +1,6 @@
 # OS & Editor
 .DS_Store
+.smbdelete*
 Thumbs.db
 *.swp
 .vscode/
@@ -57,6 +58,7 @@ AI_Upscale_Tools/review/movies_data/
 !HD_Mods/
 AI_Upscale_Tools/extracted_blp/
 AI_Upscale_Tools/upscaled_*/
+AI_Upscale_Tools/terrain_v3_work/
 AI_Upscale_Tools/review/pairs/
 AI_Upscale_Tools/refs/artworks/
 AI_Upscale_Tools/refs/art_of_warcraft/
@@ -86,5 +88,6 @@ AI_Upscale_Tools/m1_mqtt_worker.py
 AI_Upscale_Tools/win_mqtt_client.py
 AI_Upscale_Tools/*_test.py
 AI_Upscale_Tools/m1_bench_*.py
+AI_Upscale_Tools/m1_terrain_dreamshaper_bench.py
 AI_Upscale_Tools/m1_upscale_*.py
 queue/

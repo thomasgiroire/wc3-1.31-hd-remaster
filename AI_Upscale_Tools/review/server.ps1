@@ -90,6 +90,18 @@ function Get-VariantInfo {
         'varagrain'     { return @{ key = 'varagrain';     label = "Var A — Grain d'origine";    order = 5 } }
         'varbequilibre' { return @{ key = 'varbequilibre'; label = 'Var B — Équilibré';          order = 6 } }
         'varctexture'   { return @{ key = 'varctexture';   label = 'Var C — Texturé+';           order = 7 } }
+        'm1pbrifyv4'    { return @{ key = 'm1pbrifyv4';    label = 'M1 PBRify v4 (DAT2)';        order = 8 } }
+        'm1sdtexdat2'   { return @{ key = 'm1sdtexdat2';   label = 'M1 SkinDetail+TexDAT2';      order = 9 } }
+        'm1sdusv2'      { return @{ key = 'm1sdusv2';      label = 'M1 SkinDetail+USv2 (DAT2)';  order = 10 } }
+        'm1pbrifyspan'  { return @{ key = 'm1pbrifyspan';  label = 'M1 PBRify SPAN v4';          order = 11 } }
+        'm1nomos2dat2'  { return @{ key = 'm1nomos2dat2';  label = 'M1 Nomos2 HQ DAT2';          order = 12 } }
+        'm1drctl'       { return @{ key = 'm1drctl';       label = 'M1 Nomos2 DRCT-L';           order = 13 } }
+        'm1hat'         { return @{ key = 'm1hat';         label = 'M1 Real-HAT-GAN';            order = 14 } }
+        'm1ground'      { return @{ key = 'm1ground';      label = 'M1 4x Ground';               order = 15 } }
+        'm1realmisc'    { return @{ key = 'm1realmisc';    label = 'M1 Realistic Misc';          order = 16 } }
+        'm1realmisc50'  { return @{ key = 'm1realmisc50';  label = 'M1 Realistic Misc 50/50';    order = 17 } }
+        'm1dreamshaper' { return @{ key = 'm1dreamshaper'; label = 'M1 DreamShaper Tile (0.25)'; order = 18 } }
+        'm1dreamshaperfast' { return @{ key = 'm1dreamshaperfast'; label = 'M1 DreamShaper Fast (fp16)'; order = 19 } }
         default {
             $pretty = ($k -replace '[-_]+', ' ').Trim()
             if ([string]::IsNullOrWhiteSpace($pretty)) {
