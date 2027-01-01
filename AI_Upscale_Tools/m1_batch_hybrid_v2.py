@@ -43,11 +43,11 @@ import torch
 from spandrel import ModelLoader
 
 WORK_ROOT = Path(__file__).resolve().parent
-DEFAULT_IN_DIR = Path.home() / "wc3_m1_staging" / "extracted_png"
-DEFAULT_STAGE_OUT = Path.home() / "wc3_m1_staging" / "upscaled_hybrid_v2"
+DEFAULT_IN_DIR = WORK_ROOT / "staging" / "extracted_png"
+DEFAULT_STAGE_OUT = WORK_ROOT / "staging" / "upscaled_hybrid_v2"
 DEFAULT_OUT_DIR = WORK_ROOT / "upscaled_hybrid_v2"
 EXISTING_US_DIR = WORK_ROOT / "upscaled_m1ultrasharp"
-WEIGHTS_DIR = Path.home() / "wc3_m1_venv" / "weights"
+WEIGHTS_DIR = Path(os.environ.get("WC3_WEIGHTS_DIR", str(WORK_ROOT / "weights")))
 
 TERRAIN_STONE_KEYS = ("brick", "stone", "tile", "cliff", "rock", "cobble", "marble", "paved", "ruin", "wall")
 ICON_PREFIXES = ("btn", "disbtn", "pasbtn", "atbtn", "dispasbtn", "att")

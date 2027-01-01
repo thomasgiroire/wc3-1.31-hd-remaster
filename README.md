@@ -275,11 +275,18 @@ python3 AI_Upscale_Tools/setup_and_build.py
 ```
 
 Options utiles :
+- `--work-dir <chemin>` : répertoire de travail personnalisé (`./AI_Upscale_Tools` par défaut).
+- `--mods-dir <chemin>` : répertoire de sortie des packs HD (`./HD_Mods` par défaut).
+- `--venv <chemin>` : chemin du virtualenv Python (`./.venv` par défaut).
+- `--weights-dir <chemin>` : répertoire des poids IA (`<work-dir>/weights` par défaut).
+- `--wc3-dir <chemin>` : répertoire d'installation Warcraft III 1.31.1.
 - `--dry-run` : affiche tout le plan et l'état des prérequis sans rien modifier ni lancer.
 - `--init-only` : crée uniquement les dossiers de travail et vérifie les prérequis (*CascView*, venv, poids).
 - `--skip-terrain-v3` : saute la passe diffusion Terrain V3 pour un build plus rapide.
 - `--v3-preset soft|med` : choisit l'intensité du relief/cavité V3 (`med` par défaut).
 - `--yes` : enchaîne toutes les étapes sans pause interactive.
+
+*(En mode interactif, le script demande directement vos répertoires avec des valeurs par défaut.)*
 
 <details>
 <summary>Voir les étapes manuelles équivalentes (pas à pas)</summary>
@@ -291,10 +298,10 @@ Options utiles :
 
 ### 2. Installer l'environnement Python & les poids IA
 ```bash
-python3 -m venv ~/wc3_m1_venv
-~/wc3_m1_venv/bin/pip install torch spandrel diffusers transformers accelerate opencv-python Pillow numpy
+python3 -m venv .venv
+.venv/bin/pip install torch spandrel diffusers transformers accelerate opencv-python Pillow numpy
 ```
-Placer les poids SR (OpenModelDB / GitHub Kim2091) dans `~/wc3_m1_venv/weights/` :
+Placer les poids SR (OpenModelDB / GitHub Kim2091) dans `AI_Upscale_Tools/weights/` (ou tout dossier pointé par `WC3_WEIGHTS_DIR`) :
 - `4x-UltraSharp.pth`, `4x-UltraSharpV2_Lite.safetensors`, `4x-UltraSharpV2.safetensors`
 - `1x-ITF-SkinDiffDetail-Lite-v1.pth`, `4xTextureDAT2_otf.safetensors`, `4x_IllustrationJaNai_V1_DAT2_190k.pth`
 - `4x-PBRify_UpscalerV4.pth` *(Terrain V3)* et `4x-PBRify_UpscalerSPANV4.pth` *(Cinématiques HD)*
@@ -304,14 +311,14 @@ Les poids Diffusion (`Lykon/dreamshaper-8` et `lllyasviel/control_v11f1e_sd15_ti
 ### 3. Générer le pack complet (`Custom_AI_HybridV3_Relief`)
 ```bash
 # 1) Décodage BLP -> PNG + base hybride V2 + relief V3
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/extract_blp_to_png.py
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/m1_batch_hybrid_v2.py
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/batch_png_to_blp1.py --orig-blp-dir AI_Upscale_Tools/extracted_blp
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/v3_cavity_relief.py --preset med
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/build_v3_blp1_pack.py
+.venv/bin/python AI_Upscale_Tools/extract_blp_to_png.py
+.venv/bin/python AI_Upscale_Tools/m1_batch_hybrid_v2.py
+.venv/bin/python AI_Upscale_Tools/batch_png_to_blp1.py --orig-blp-dir AI_Upscale_Tools/extracted_blp
+.venv/bin/python AI_Upscale_Tools/v3_cavity_relief.py --preset med
+.venv/bin/python AI_Upscale_Tools/build_v3_blp1_pack.py
 
 # 2) Passe Terrain V3 (68 pierres/briques PBRifyV4 + 99 sols/falaises DreamShaper Tile)
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/m1_batch_terrain_v3.py --phase all --deploy-on-finish
+.venv/bin/python AI_Upscale_Tools/m1_batch_terrain_v3.py --phase all --deploy-on-finish
 ```
 
 *(Le script `m1_batch_terrain_v3.py` supporte aussi l'exécution parallèle sur plusieurs workers via un dossier partagé `--work-dir` et le flag `--reverse`.)*

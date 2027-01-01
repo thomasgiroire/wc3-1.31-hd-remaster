@@ -2,43 +2,43 @@
 """Guided one-command setup & full build script for Warcraft III (1.31.1) HD Remaster.
 
 Zero external dependencies (Python stdlib only) so it can be run before creating the venv.
-Prepares all working directories, guides the user through CascView extraction, checks the
-Python venv & AI weights, runs the full texture pipeline (BLP -> PNG -> HybridV2 -> V3
-Relief -> Terrain V3 -> BLP1), and guides activation up to the first HD launch.
+Lets the user select the game directory, working directory, mods output directory, Python
+virtualenv and AI weights directory, prepares all folders, guides CascView extraction,
+checks prerequisites, runs the full texture pipeline (BLP -> PNG -> HybridV2 -> V3 Relief
+-> Terrain V3 -> BLP1), and guides activation up to the first HD launch.
 
 Usage:
     python3 AI_Upscale_Tools/setup_and_build.py
     python3 AI_Upscale_Tools/setup_and_build.py --dry-run
     python3 AI_Upscale_Tools/setup_and_build.py --init-only
+    python3 AI_Upscale_Tools/setup_and_build.py --work-dir /path/to/work --wc3-dir "/path/to/Warcraft III"
     python3 AI_Upscale_Tools/setup_and_build.py --yes --skip-terrain-v3
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import subprocess
-import sys
 from pathlib import Path
 
 AI_DIR = Path(__file__).resolve().parent
 REPO_ROOT = AI_DIR.parent
-DEFAULT_VENV = Path.home() / "wc3_m1_venv"
-STAGING_DIR = Path.home() / "wc3_m1_staging"
 
-WORK_DIRS = [
-    AI_DIR / "extracted_blp",
-    AI_DIR / "upscaled_hybrid_v2",
-    AI_DIR / "upscaled_hybrid_v3_relief",
-    REPO_ROOT / "HD_Mods" / "Custom_AI_HybridV2",
-    REPO_ROOT / "HD_Mods" / "Custom_AI_HybridV3_Relief",
-    REPO_ROOT / "HD_Mods" / "Custom_3D_HybridV2",
-    REPO_ROOT / "HD_Mods" / "Custom_FX_Particles",
-    REPO_ROOT / "HD_Mods" / "Custom_HD_Movies" / "movies",
-    STAGING_DIR / "extracted_png",
-    STAGING_DIR / "upscaled_hybrid_v2",
-]
+DEFAULT_WORK_DIR = REPO_ROOT / "AI_Upscale_Tools"
+DEFAULT_MODS_DIR = REPO_ROOT / "HD_Mods"
+DEFAULT_VENV = REPO_ROOT / ".venv"
+
+
+def default_wc3_dir() -> Path:
+    if platform.system() == "Darwin":
+        return Path("/Applications/Warcraft III")
+    if platform.system() == "Windows":
+        return Path(r"C:\Games\Warcraft III")
+    return Path.home() / "Warcraft III"
+
 
 REQUIRED_BLP_CATEGORIES = (
     "buildings",
@@ -86,6 +86,18 @@ def banner(step: int, total: int, title: str) -> None:
     print(f"\n{line}\n[{step}/{total}] {title}\n{line}")
 
 
+def prompt_path(label: str, default: Path, interactive: bool) -> Path:
+    if not interactive:
+        return default.expanduser().resolve()
+    try:
+        raw = input(f"  {label} [{default}] : ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\nInterrompu.")
+        raise SystemExit(130)
+    chosen = Path(raw).expanduser() if raw else default
+    return chosen.resolve()
+
+
 def prompt_continue(msg: str, auto_yes: bool, dry_run: bool) -> bool:
     if dry_run or auto_yes:
         return True
@@ -97,13 +109,15 @@ def prompt_continue(msg: str, auto_yes: bool, dry_run: bool) -> bool:
     return ans not in ("q", "quit", "n", "no")
 
 
-def run_cmd(cmd: list[str], dry_run: bool, label: str) -> int:
+def run_cmd(cmd: list[str], dry_run: bool, label: str, extra_env: dict[str, str] | None = None) -> int:
     printable = " ".join(f'"{c}"' if " " in c else c for c in cmd)
     print(f"\n>>> {label}\n    $ {printable}", flush=True)
     if dry_run:
         return 0
     env = os.environ.copy()
     env.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    if extra_env:
+        env.update(extra_env)
     res = subprocess.run(cmd, cwd=str(REPO_ROOT), env=env)
     if res.returncode != 0:
         print(f"\n[ERREUR] Commande échouée (code {res.returncode}).")
@@ -141,44 +155,95 @@ def check_packages(py_exe: Path) -> list[str]:
     res = subprocess.run([str(py_exe), "-c", check_code], capture_output=True, text=True)
     if res.returncode != 0:
         return [pip_name for _, pip_name in REQUIRED_PACKAGES]
-    import json
     missing_mods = set(json.loads(res.stdout.strip() or "[]"))
     return [pip_name for mod, pip_name in REQUIRED_PACKAGES if mod in missing_mods]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Assistant guidé : préparation, extraction CascView, upscale complet et activation HD."
+        description="Assistant guidé : choix des dossiers, extraction CascView, upscale complet et activation HD."
     )
-    parser.add_argument("--venv", type=Path, default=DEFAULT_VENV, help="Chemin du virtualenv Python (défaut: ~/wc3_m1_venv)")
+    parser.add_argument("--work-dir", type=Path, default=None, help="Répertoire de travail (défaut: ./AI_Upscale_Tools)")
+    parser.add_argument("--mods-dir", type=Path, default=None, help="Répertoire de sortie des packs HD (défaut: ./HD_Mods)")
+    parser.add_argument("--venv", type=Path, default=None, help="Chemin du virtualenv Python (défaut: ./.venv)")
+    parser.add_argument("--weights-dir", type=Path, default=None, help="Répertoire des poids IA (défaut: <work-dir>/weights)")
+    parser.add_argument("--wc3-dir", type=Path, default=None, help="Répertoire d'installation Warcraft III 1.31.1")
     parser.add_argument("--v3-preset", choices=["soft", "med"], default="med", help="Preset relief/cavité V3 (défaut: med)")
     parser.add_argument("--skip-terrain-v3", action="store_true", help="Ignorer la passe diffusion Terrain V3")
     parser.add_argument("--init-only", action="store_true", help="Créer les dossiers + vérifier prérequis puis s'arrêter")
     parser.add_argument("--dry-run", action="store_true", help="Afficher le plan complet sans créer ni exécuter")
     parser.add_argument("--yes", action="store_true", help="Ne pas demander de confirmation entre les étapes")
-    parser.add_argument("--wc3-dir", type=Path, default=None, help="Chemin vers l'installation Warcraft III 1.31.1 (optionnel)")
     args = parser.parse_args()
 
     total_steps = 8 if not args.skip_terrain_v3 else 7
-    weights_dir = args.venv / "weights"
-    py_exe = venv_python(args.venv)
-    extracted_dir = AI_DIR / "extracted_blp"
-    listfile = AI_DIR / "wc3_paths.txt"
+    interactive = not args.yes and not args.dry_run
     is_mac = platform.system() == "Darwin"
     is_win = platform.system() == "Windows"
 
     print("Warcraft III (1.31.1) — Assistant de génération du pack HD complet")
-    print(f"Dépôt      : {REPO_ROOT}")
-    print(f"OS         : {platform.system()} ({platform.machine()})")
-    print(f"Virtualenv : {args.venv}")
+    print(f"Dépôt : {REPO_ROOT}")
+    print(f"OS    : {platform.system()} ({platform.machine()})")
     if args.dry_run:
-        print("Mode       : DRY-RUN (aucune modification, aucune exécution)")
+        print("Mode  : DRY-RUN (aucune modification, aucune exécution)")
+
+    # ------------------------------------------------------------------
+    # Interactive directory selection (skipped if CLI flag passed or --yes / --dry-run)
+    # ------------------------------------------------------------------
+    if interactive:
+        print("\nConfiguration des répertoires (appuyez sur Entrée pour accepter la valeur par défaut) :")
+
+    work_dir = args.work_dir.expanduser().resolve() if args.work_dir else prompt_path(
+        "Répertoire de travail", DEFAULT_WORK_DIR, interactive
+    )
+    mods_dir = args.mods_dir.expanduser().resolve() if args.mods_dir else prompt_path(
+        "Répertoire des packs HD", DEFAULT_MODS_DIR, interactive
+    )
+    venv_dir = args.venv.expanduser().resolve() if args.venv else prompt_path(
+        "Virtualenv Python", DEFAULT_VENV, interactive
+    )
+    weights_dir = args.weights_dir.expanduser().resolve() if args.weights_dir else prompt_path(
+        "Répertoire des poids IA", work_dir / "weights", interactive
+    )
+    wc3_dir = args.wc3_dir.expanduser().resolve() if args.wc3_dir else prompt_path(
+        "Installation Warcraft III 1.31.1", default_wc3_dir(), interactive
+    )
+
+    py_exe = venv_python(venv_dir)
+    extracted_dir = work_dir / "extracted_blp"
+    staging_dir = work_dir / "staging"
+    extracted_png_dir = staging_dir / "extracted_png"
+    stage_v2_dir = staging_dir / "upscaled_hybrid_v2"
+    out_v2_dir = work_dir / "upscaled_hybrid_v2"
+    out_v3_dir = work_dir / "upscaled_hybrid_v3_relief"
+    blp_v2_dir = mods_dir / "Custom_AI_HybridV2"
+    blp_v3_dir = mods_dir / "Custom_AI_HybridV3_Relief"
+    listfile = work_dir / "wc3_paths.txt"
+    extra_env = {"WC3_WEIGHTS_DIR": str(weights_dir)}
+
+    print("\nRépertoires sélectionnés :")
+    print(f"  - Travail  : {work_dir}")
+    print(f"  - Mods HD  : {mods_dir}")
+    print(f"  - Venv     : {venv_dir}")
+    print(f"  - Poids IA : {weights_dir}")
+    print(f"  - Jeu WC3  : {wc3_dir}")
 
     # ------------------------------------------------------------------
     # Step 1: Prepare working directories
     # ------------------------------------------------------------------
     banner(1, total_steps, "Préparation des dossiers de travail")
-    all_dirs = WORK_DIRS + [weights_dir]
+    all_dirs = [
+        extracted_dir,
+        extracted_png_dir,
+        stage_v2_dir,
+        out_v2_dir,
+        out_v3_dir,
+        blp_v2_dir,
+        blp_v3_dir,
+        mods_dir / "Custom_3D_HybridV2",
+        mods_dir / "Custom_FX_Particles",
+        mods_dir / "Custom_HD_Movies" / "movies",
+        weights_dir,
+    ]
     for d in all_dirs:
         if args.dry_run:
             state = "existe déjà" if d.is_dir() else "à créer"
@@ -200,8 +265,8 @@ def main() -> int:
     if blp_total < 100:
         print(
             "\nAction requise (une seule fois, ~2 min) :\n"
-            "  1. Ouvrez **CascView** et chargez votre installation légale **Warcraft III 1.31.1**\n"
-            "     (Open Storage -> dossier du jeu, préfixe `war3.w3mod`).\n"
+            f"  1. Ouvrez **CascView** et chargez votre installation **Warcraft III 1.31.1**\n"
+            f"     (Open Storage -> {wc3_dir}, préfixe `war3.w3mod`).\n"
             "  2. Extrayez les dossiers suivants dans :\n"
             f"     {extracted_dir}\n"
             f"     Dossiers : {', '.join(REQUIRED_BLP_CATEGORIES)}\n"
@@ -210,7 +275,7 @@ def main() -> int:
             "     (Sans ce fichier, le script utilisera l'option `--no-remap`.)\n"
             "  Note : ~5 810 fichiers .blp (~186 Mo) sont attendus pour une installation 1.31.1 complète."
         )
-        if not args.init_only and not args.dry_run and not args.yes:
+        if not args.init_only and interactive:
             if not prompt_continue("Une fois l'extraction CascView terminée", False, False):
                 print("Relancez simplement cette commande lorsque l'extraction sera prête.")
                 return 0
@@ -231,15 +296,15 @@ def main() -> int:
     missing_weights = [w for w in req_weights if not (weights_dir / w).is_file()]
 
     if not py_exe.is_file():
-        print(f"  [MANQUANT] Virtualenv introuvable : {args.venv}")
-        print(f"    -> python3 -m venv {args.venv}")
+        print(f"  [MANQUANT] Virtualenv introuvable : {venv_dir}")
+        print(f"    -> python3 -m venv \"{venv_dir}\"")
     else:
         print(f"  [OK] Python : {py_exe}")
 
     if missing_pkgs:
         print(f"  [MANQUANT] Paquets Python : {', '.join(missing_pkgs)}")
-        pip_exe = args.venv / ("Scripts/pip.exe" if is_win else "bin/pip")
-        print(f"    -> {pip_exe} install {' '.join(missing_pkgs)}")
+        pip_exe = venv_dir / ("Scripts/pip.exe" if is_win else "bin/pip")
+        print(f"    -> \"{pip_exe}\" install {' '.join(missing_pkgs)}")
     else:
         print("  [OK] Tous les paquets Python requis sont installés.")
 
@@ -271,34 +336,34 @@ def main() -> int:
         str(py_exe),
         str(AI_DIR / "extract_blp_to_png.py"),
         "--src", str(extracted_dir),
-        "--dst", str(STAGING_DIR / "extracted_png"),
+        "--dst", str(extracted_png_dir),
     ]
-    if run_cmd(cmd_extract, args.dry_run, "Extraction BLP → PNG") != 0:
+    if run_cmd(cmd_extract, args.dry_run, "Extraction BLP → PNG", extra_env) != 0:
         return 1
 
     # ------------------------------------------------------------------
     # Step 5: HybridV2 upscale + BLP1 V2 conversion
     # ------------------------------------------------------------------
     banner(5, total_steps, "Upscale IA Hybride V2 + Reconversion BLP1 V2")
-    print("  Ordre de grandeur (référence Apple M1) : ~2 h 30 à 4 h pour ~5 558 textures (reprise auto).")
+    print("  Reprise automatique activée (les fichiers déjà générés sont ignorés).")
     if not prompt_continue("Lancer l'upscale IA Hybride V2 ?", args.yes, args.dry_run):
         return 0
 
     cmd_v2 = [
         str(py_exe),
         str(AI_DIR / "m1_batch_hybrid_v2.py"),
-        "--in-dir", str(STAGING_DIR / "extracted_png"),
-        "--stage-dir", str(STAGING_DIR / "upscaled_hybrid_v2"),
-        "--out-dir", str(AI_DIR / "upscaled_hybrid_v2"),
+        "--in-dir", str(extracted_png_dir),
+        "--stage-dir", str(stage_v2_dir),
+        "--out-dir", str(out_v2_dir),
     ]
-    if run_cmd(cmd_v2, args.dry_run, "Upscale IA HybridV2") != 0:
+    if run_cmd(cmd_v2, args.dry_run, "Upscale IA HybridV2", extra_env) != 0:
         return 1
 
     cmd_blp_v2 = [
         str(py_exe),
         str(AI_DIR / "batch_png_to_blp1.py"),
-        "--src", str(AI_DIR / "upscaled_hybrid_v2"),
-        "--dst", str(REPO_ROOT / "HD_Mods" / "Custom_AI_HybridV2"),
+        "--src", str(out_v2_dir),
+        "--dst", str(blp_v2_dir),
         "--orig-blp-dir", str(extracted_dir),
     ]
     if listfile.is_file():
@@ -306,7 +371,7 @@ def main() -> int:
     else:
         print(f"  [INFO] {listfile.name} absent -> utilisation de --no-remap.")
         cmd_blp_v2.append("--no-remap")
-    if run_cmd(cmd_blp_v2, args.dry_run, "Conversion PNG → BLP1 (HybridV2)") != 0:
+    if run_cmd(cmd_blp_v2, args.dry_run, "Conversion PNG → BLP1 (HybridV2)", extra_env) != 0:
         return 1
 
     # ------------------------------------------------------------------
@@ -316,22 +381,22 @@ def main() -> int:
     cmd_v3 = [
         str(py_exe),
         str(AI_DIR / "v3_cavity_relief.py"),
-        "--src", str(AI_DIR / "upscaled_hybrid_v2"),
-        "--dst", str(AI_DIR / "upscaled_hybrid_v3_relief"),
+        "--src", str(out_v2_dir),
+        "--dst", str(out_v3_dir),
         "--preset", args.v3_preset,
     ]
-    if run_cmd(cmd_v3, args.dry_run, "Relief / Cavité V3") != 0:
+    if run_cmd(cmd_v3, args.dry_run, "Relief / Cavité V3", extra_env) != 0:
         return 1
 
     cmd_blp_v3 = [
         str(py_exe),
         str(AI_DIR / "build_v3_blp1_pack.py"),
-        "--v3-png", str(AI_DIR / "upscaled_hybrid_v3_relief"),
-        "--v2-blp", str(REPO_ROOT / "HD_Mods" / "Custom_AI_HybridV2"),
-        "--v3-blp", str(REPO_ROOT / "HD_Mods" / "Custom_AI_HybridV3_Relief"),
+        "--v3-png", str(out_v3_dir),
+        "--v2-blp", str(blp_v2_dir),
+        "--v3-blp", str(blp_v3_dir),
         "--orig-blp", str(extracted_dir),
     ]
-    if run_cmd(cmd_blp_v3, args.dry_run, "Construction du pack BLP1 V3") != 0:
+    if run_cmd(cmd_blp_v3, args.dry_run, "Construction du pack BLP1 V3", extra_env) != 0:
         return 1
 
     # ------------------------------------------------------------------
@@ -344,29 +409,29 @@ def main() -> int:
             str(py_exe),
             str(AI_DIR / "m1_batch_terrain_v3.py"),
             "--phase", "all",
-            "--in-dir", str(STAGING_DIR / "extracted_png"),
+            "--in-dir", str(extracted_png_dir),
+            "--sr-dir", str(staging_dir / "upscaled_terrain_v3_sr"),
+            "--final-dir", str(staging_dir / "upscaled_terrain_v3_final"),
             "--deploy-on-finish",
         ]
-        if run_cmd(cmd_terrain, args.dry_run, "Terrain V3 (167 textures)") != 0:
+        if run_cmd(cmd_terrain, args.dry_run, "Terrain V3 (167 textures)", extra_env) != 0:
             return 1
 
     # ------------------------------------------------------------------
     # Final Step: Activate HD mode & first game launch checklist
     # ------------------------------------------------------------------
     banner(last_step, total_steps, "Activation du mode HD & 1er lancement du jeu")
+    if not wc3_dir.is_dir():
+        print(f"  [INFO] Dossier du jeu non trouvé à l'emplacement indiqué : {wc3_dir}")
     if is_mac:
         print("1. (Recommandé sur macOS) Corriger le gel à la fermeture :")
         print("     python3 mac_quit_fix/patch_libclientsdk.py")
         print("2. Activer le mode HD Full :")
         switcher = REPO_ROOT / "HD_Mods" / "switch_mods_mac.sh"
-        if args.wc3_dir:
-            print(f'     WC3_DIR="{args.wc3_dir}" ./HD_Mods/switch_mods_mac.sh hd')
-        else:
-            print("     ./HD_Mods/switch_mods_mac.sh hd")
-        if not args.dry_run and switcher.is_file() and prompt_continue("Activer le mode HD maintenant ?", args.yes, False):
+        print(f'     WC3_DIR="{wc3_dir}" ./HD_Mods/switch_mods_mac.sh hd')
+        if not args.dry_run and switcher.is_file() and wc3_dir.is_dir() and prompt_continue("Activer le mode HD maintenant ?", args.yes, False):
             env = os.environ.copy()
-            if args.wc3_dir:
-                env["WC3_DIR"] = str(args.wc3_dir)
+            env["WC3_DIR"] = str(wc3_dir)
             subprocess.run(["bash", str(switcher), "hd"], cwd=str(REPO_ROOT), env=env)
     elif is_win:
         print("1. Activer le mode HD Full (PowerShell) :")
@@ -374,7 +439,7 @@ def main() -> int:
         print("2. (Pour revenir au jeu original SD) :")
         print(r"     .\HD_Mods\Switch-Mode.ps1 -Mode sd")
     else:
-        print("Activez les packs générés dans `HD_Mods/Custom_AI_HybridV3_Relief/` vers `war3.w3mod/`.")
+        print(f"Activez les packs générés dans `{blp_v3_dir}` vers `{wc3_dir / 'war3.w3mod'}`.")
 
     print(
         "\nBonus optionnels :\n"

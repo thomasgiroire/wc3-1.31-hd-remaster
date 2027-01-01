@@ -44,12 +44,12 @@ import torch
 from PIL import Image
 
 _AI_DIR = Path(__file__).resolve().parent
-DEFAULT_IN_DIR = Path.home() / "wc3_m1_staging" / "extracted_png"
-DEFAULT_SR_DIR = Path.home() / "wc3_m1_staging" / "upscaled_terrain_v3_sr"
-DEFAULT_FINAL_DIR = Path.home() / "wc3_m1_staging" / "upscaled_terrain_v3_final"
-DEFAULT_LOCAL_STATUS = Path.home() / "wc3_m1_staging" / "upscaled_terrain_v3_status.json"
+DEFAULT_IN_DIR = _AI_DIR / "staging" / "extracted_png"
+DEFAULT_SR_DIR = _AI_DIR / "staging" / "upscaled_terrain_v3_sr"
+DEFAULT_FINAL_DIR = _AI_DIR / "staging" / "upscaled_terrain_v3_final"
+DEFAULT_LOCAL_STATUS = _AI_DIR / "staging" / "upscaled_terrain_v3_status.json"
 DEFAULT_NAS_STATUS = _AI_DIR / "upscaled_hybrid_v2" / "_TERRAIN_V3_STATUS.json"
-SR_WEIGHTS = Path.home() / "wc3_m1_venv" / "weights" / "4x-PBRify_UpscalerV4.pth"
+SR_WEIGHTS = Path(os.environ.get("WC3_WEIGHTS_DIR", str(_AI_DIR / "weights"))) / "4x-PBRify_UpscalerV4.pth"
 DEPLOY_SCRIPT = _AI_DIR / "deploy_terrain_v3_blp1.py"
 
 STONE_KEYS = (
@@ -650,7 +650,7 @@ def run_diffusion_phase(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Multi-machine Terrain V3 batch pipeline (SR + DreamShaper Tile).")
-    parser.add_argument("--work-dir", type=Path, default=None, help="Shared NAS root containing orig/, sr/, final/, locks/")
+    parser.add_argument("--work-dir", type=Path, default=None, help="Shared work root containing orig/, sr/, final/, locks/")
     parser.add_argument("--in-dir", type=Path, default=DEFAULT_IN_DIR)
     parser.add_argument("--sr-dir", type=Path, default=DEFAULT_SR_DIR)
     parser.add_argument("--final-dir", type=Path, default=DEFAULT_FINAL_DIR)
