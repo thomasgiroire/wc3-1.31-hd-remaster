@@ -242,6 +242,7 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
    ```
 
 ### Scripts conservés (re-run)
+- `AI_Upscale_Tools/setup_and_build.py` — **Assistant guidé tout-en-un** (préparation des dossiers, guide *CascView*, vérif venv/poids, pipeline complet et activation HD)
 - `AI_Upscale_Tools/extract_blp_to_png.py` — Extraction `.blp` → `.png`
 - `AI_Upscale_Tools/m1_batch_ultrasharp.py` — Upscale `4x-UltraSharp` (MPS)
 - `AI_Upscale_Tools/m1_batch_hybrid_v2.py` — Upscale `HybridV2` + fix alpha
@@ -264,11 +265,26 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 - Un GPU recommandé (Apple Silicon MPS ou NVIDIA CUDA ; `--low-vram` disponible pour petits GPU).
 - *CascView* (pour l'extraction initiale des `.blp` depuis le CASC).
 
-### 1. Cloner le dépôt & préparer le jeu
+### Démarrage rapide — Commande unique guidée
+Après avoir cloné le dépôt, une seule commande **sans dépendance externe** (Python stdlib uniquement) prépare tous les dossiers, vous guide étape par étape depuis **CascView**, vérifie le virtualenv et les poids IA, lance tout le pipeline et vous accompagne jusqu'au **1er lancement du jeu en HD** :
+
 ```bash
 git clone https://github.com/thomasgiroire/wc3-1.31-hd-remaster.git
 cd wc3-1.31-hd-remaster
+python3 AI_Upscale_Tools/setup_and_build.py
 ```
+
+Options utiles :
+- `--dry-run` : affiche tout le plan et l'état des prérequis sans rien modifier ni lancer.
+- `--init-only` : crée uniquement les dossiers de travail et vérifie les prérequis (*CascView*, venv, poids).
+- `--skip-terrain-v3` : saute la passe diffusion Terrain V3 pour un build plus rapide.
+- `--v3-preset soft|med` : choisit l'intensité du relief/cavité V3 (`med` par défaut).
+- `--yes` : enchaîne toutes les étapes sans pause interactive.
+
+<details>
+<summary>Voir les étapes manuelles équivalentes (pas à pas)</summary>
+
+### 1. Préparer le jeu
 - Installer **Warcraft III 1.31.1** (`enUS`), puis appliquer si besoin le patch `frFR` dans `war3.w3mod/`.
 - Sur **macOS**, appliquer le correctif de fermeture : `python3 mac_quit_fix/patch_libclientsdk.py`.
 - Extraire les `.blp` classiques (*CascView* depuis `war3.w3mod`) vers `AI_Upscale_Tools/extracted_blp/` en conservant l'arborescence.
@@ -290,8 +306,8 @@ Les poids Diffusion (`Lykon/dreamshaper-8` et `lllyasviel/control_v11f1e_sd15_ti
 # 1) Décodage BLP -> PNG + base hybride V2 + relief V3
 ~/wc3_m1_venv/bin/python AI_Upscale_Tools/extract_blp_to_png.py
 ~/wc3_m1_venv/bin/python AI_Upscale_Tools/m1_batch_hybrid_v2.py
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/batch_png_to_blp1.py
-~/wc3_m1_venv/bin/python AI_Upscale_Tools/v3_cavity_relief.py
+~/wc3_m1_venv/bin/python AI_Upscale_Tools/batch_png_to_blp1.py --orig-blp-dir AI_Upscale_Tools/extracted_blp
+~/wc3_m1_venv/bin/python AI_Upscale_Tools/v3_cavity_relief.py --preset med
 ~/wc3_m1_venv/bin/python AI_Upscale_Tools/build_v3_blp1_pack.py
 
 # 2) Passe Terrain V3 (68 pierres/briques PBRifyV4 + 99 sols/falaises DreamShaper Tile)
@@ -299,6 +315,8 @@ Les poids Diffusion (`Lykon/dreamshaper-8` et `lllyasviel/control_v11f1e_sd15_ti
 ```
 
 *(Le script `m1_batch_terrain_v3.py` supporte aussi l'exécution parallèle sur plusieurs workers via un dossier partagé `--work-dir` et le flag `--reverse`.)*
+
+</details>
 
 ### 4. Activer / désactiver le mode HD
 - **Windows** :
