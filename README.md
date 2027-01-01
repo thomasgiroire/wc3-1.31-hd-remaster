@@ -103,7 +103,7 @@ flowchart LR
     G --> I
     H --> I
     D -. "Comparaison, votes,\nannotations" .-> W["Web App de revue HD\n(textures · models3d · movies)"]
-    G -. "Inspection WebGL\n2 481 MDX du NAS" .-> W
+    G -. "Inspection WebGL\n(2 481 MDX locaux)" .-> W
 ```
 
 ### Le mécanisme d'override `war3.w3mod/` (zéro risque)
@@ -159,9 +159,13 @@ Aucun modèle unique n'est optimal partout : un modèle parfait pour la peau dé
 - **Diffusion (`DreamShaper-8` / `DreamShaper XL v2 Turbo`) sur bâtiments & personnages** : testée avec `ControlNet Tile` (`bfloat16` sur MPS) et relief *baked* IA (`1x-PBRify_NormalV3` + `1x-PBRify_Height`). Résultat : pas de gain visible face à **`cavitymed`** (`altarofkings`, `rifleman`, `footman`) et **`m1sdtexdat2`** (`cathedral`), pour un temps de calcul bien plus élevé. **La diffusion reste donc réservée aux terrains organiques / falaises**, où elle fait une vraie différence.
 - **Subdivision `×16` + Micro-Displacement / Normales IA sur modèles 3D** : testés sur `rifleman` et `heropaladin`. Le pack **`Custom_3D_HybridV2`** (`loop_strong` / `sharp_v2`) reste le meilleur compromis netteté/fidélité.
 
-### Compatibilité matérielle
-- **Apple Silicon (M1 Pro, 16 Go RAM unifiée)** : `torch` MPS + `spandrel` fonctionne très bien pour les modèles ESRGAN/SPAN/DAT2 (avec tuilage `256` px). Pour SDXL + ControlNet Tile sur MPS, utiliser **`torch.bfloat16`** (sans `enable_attention_slicing` ni `vae.enable_tiling()`).
-- **Windows / Linux (GPU NVIDIA CUDA)** : pris en charge nativement par `m1_batch_terrain_v3.py` (`--device cuda`, option `--low-vram` pour GPU 2–4 Go).
+### Temps d'exécution indicatif (référence Apple M1)
+À titre d'ordre de grandeur, voici les temps mesurés sur un **Apple M1** pour un traitement complet :
+- **Passe généraliste `4x-UltraSharp`** (`5 558` textures) : **~42 min** (~0,45 s/texture en moyenne).
+- **Pipeline complet `HybridV2`** (avec modèles `DAT2` tuilés sur `buildings/`, `doodads/`, `ui/`, `units/`) : **~2 h 30 à 4 h**.
+- **Terrain V3** (`68` pierres/briques `PBRify V4` + `99` sols/falaises `DreamShaper-8` Tile) : quelques secondes par tuile SR, ~1–2 min par tuile diffusion `1024×1024`.
+
+Le pipeline utilise PyTorch (`MPS` sur Apple Silicon ou `CUDA` sur GPU NVIDIA) via `spandrel` et `diffusers`. Pour tester SDXL + ControlNet Tile sur MPS, privilégier `torch.bfloat16` (sans `enable_attention_slicing` ni `vae.enable_tiling()`).
 
 Le catalogue détaillé des essais est documenté dans [`AI_Upscale_Tools/UPSCALER_SPECIALIZED_DOSSIER.md`](AI_Upscale_Tools/UPSCALER_SPECIALIZED_DOSSIER.md).
 
@@ -169,7 +173,7 @@ Le catalogue détaillé des essais est documenté dans [`AI_Upscale_Tools/UPSCAL
 
 ## 5. Web App de revue HD (tester, comparer, annoter)
 
-Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » en jeu, le projet inclut une application web dédiée ([`AI_Upscale_Tools/review/`](AI_Upscale_Tools/review/)) servie en local ou via Docker sur Synology NAS ([`AI_Upscale_Tools/review_docker/`](AI_Upscale_Tools/review_docker/)).
+Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » en jeu, le projet inclut une application web dédiée ([`AI_Upscale_Tools/review/`](AI_Upscale_Tools/review/)) exécutable en local ou via Docker ([`AI_Upscale_Tools/review_docker/`](AI_Upscale_Tools/review_docker/)).
 
 ![Page d'accueil de la Web App de revue HD](docs/media/01_hub.png)
 
@@ -180,7 +184,7 @@ Pour piloter les itérations de façon rigoureuse sans juger « à l'aveugle » 
 | **Tester** | Chargement automatique de toutes les variantes générées (`pairs/`, modèles 3D, images clés et vidéos HD) | Enchaîner jusqu'à **13–19 variantes** sur une même texture (`footman`, `altarofkings`, `lordsdirt`) et comparer **5 pipelines** de cinématiques. |
 | **Comparer** | Modes **Curseur (Split)**, **Côte à côte**, **Mosaïque**, **Zoom 100–400%**, **Plein écran**, **Mode aveugle** & **Mélange aléatoire**, fond damier/noir/gris pour vérifier l'alpha | Identifier finement les artefacts, la préservation de l'alpha, les dérives de couleur et le compromis netteté vs effet aquarelle. |
 | **Annoter & Valider** | Statuts (*En attente / Approuvée / Rejetée*), choix de la variante retenue, **approbation de combinaison « Modèle 3D + Texture »**, votes 👍/👎 par variante, pills cyan **`⚡ HD`** signalant les assets actifs en Mode HD, commentaires libres persistés dans [`feedback.json`](AI_Upscale_Tools/review/feedback.json) | Construire et re-valider la **matrice finale hybride par catégorie** à partir de décisions tracées. |
-| **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** en mode **Superposé (Curseur)** par défaut à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer, approbation combo **Modèle 3D + Texture**, **recherche & chargement à la volée des 2 481 `.mdx` du NAS** dans l'onglet *Collection NAS*) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision sur n'importe quel modèle du jeu avant déploiement. |
+| **Inspecter en 3D & Vidéo** | Comparateur **WebGL MDX** en mode **Superposé (Curseur)** par défaut à caméras liées (stats sommets/triangles, géosets, modes Texturé / Argile / Normales / Fil de fer, approbation combo **Modèle 3D + Texture**, **recherche & chargement à la volée des 2 481 `.mdx`** dans l'onglet *Collection NAS*) et lecteur **Cinématiques HD** avant/après | Vérifier l'impact réel des textures HD et de la subdivision sur n'importe quel modèle du jeu avant déploiement. |
 
 ### Captures d'écran des modules
 
@@ -206,14 +210,14 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
   REVIEW_DIR=./AI_Upscale_Tools/review PORT=8787 python3 AI_Upscale_Tools/review_docker/server.py
   ```
   Puis ouvrir `http://localhost:8787/`.
-- **Via Docker / Synology NAS** : voir [AI_Upscale_Tools/review_docker/README.md](AI_Upscale_Tools/review_docker/README.md).
+- **Via Docker** : voir [AI_Upscale_Tools/review_docker/README.md](AI_Upscale_Tools/review_docker/README.md).
 
 ---
 
 ## 6. Processus itératif (REX)
 
 1. **Extraction des assets classiques** : `5 810` `.blp` extraits via *CascView* (~186 Mo), puis `5 558` décodés en `.png` (`252` laissés en fallback natif, listés dans `_extract_errors.txt`).
-2. **Essais initiaux & Itération 1 (`m1_batch_ultrasharp.py`)** : `4x-UltraSharp.pth` sur Apple Silicon (MPS) retenu comme 1re base propre (~42 min pour 5 558 textures).
+2. **Essais initiaux & Itération 1 (`m1_batch_ultrasharp.py`)** : `4x-UltraSharp.pth` retenu comme 1re base propre (~42 min sur Apple M1 pour 5 558 textures).
 3. **Itération 2 (`m1_batch_hybrid_v2.py`)** : matrice hybride spécialisée par catégorie + fix automatique du canal alpha (`alpha_fixed=880`).
 4. **Itération 3 (`v3_cavity_relief.py`)** : ajout de relief/cavité pour renforcer la lisibilité des armures et reliefs sans sur-contraster.
 5. **Itération 4 — Terrain V3 (`m1_batch_terrain_v3.py` & `deploy_terrain_v3_blp1.py`)** : `4x-PBRify_UpscalerV4` sur pierres/dalles (`68` textures) et `4x-PBRify_UpscalerV4` → `dreamshaper-8` ControlNet Tile sur sols organiques & falaises (`99` textures).
@@ -242,11 +246,11 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 - `AI_Upscale_Tools/m1_batch_ultrasharp.py` — Upscale `4x-UltraSharp` (MPS)
 - `AI_Upscale_Tools/m1_batch_hybrid_v2.py` — Upscale `HybridV2` + fix alpha
 - `AI_Upscale_Tools/v3_cavity_relief.py` & `build_v3_blp1_pack.py` — Relief V3 + pack BLP1
-- `AI_Upscale_Tools/m1_batch_terrain_v3.py` & `deploy_terrain_v3_blp1.py` — Pipeline Terrain V3 multi-machine (`PBRify V4` + `DreamShaper Tile`) & publication BLP1
+- `AI_Upscale_Tools/m1_batch_terrain_v3.py` & `deploy_terrain_v3_blp1.py` — Pipeline Terrain V3 (`PBRify V4` + `DreamShaper Tile`) & publication BLP1
 - `AI_Upscale_Tools/batch_png_to_blp1.py` — Conversion `.png` → `.blp` (BLP1)
 - `AI_Upscale_Tools/mdx_test/enhance_mdx.py` & `AI_Upscale_Tools/mdx_batch/batch_enhance_mdx.py` — Subdivision 3D MDX v800
 - `AI_Upscale_Tools/upscale_movies.py` & [UPSCALING_MOVIES_GUIDE.md](AI_Upscale_Tools/UPSCALING_MOVIES_GUIDE.md) — Upscale des 9 cinématiques `.avi` (`PBRify SPANv4`, VP9 `Profile 0`)
-- `AI_Upscale_Tools/review/` & `AI_Upscale_Tools/review_docker/` — Web App de revue HD (+ explorateur NAS MDX)
+- `AI_Upscale_Tools/review/` & `AI_Upscale_Tools/review_docker/` — Web App de revue HD (+ explorateur MDX)
 - `HD_Mods/Switch-*.ps1` & `HD_Mods/switch_mods_mac.sh` — Gestion modulaire SD ↔ HD
 - `mac_quit_fix/patch_libclientsdk.py` — Correctif de fermeture macOS
 
@@ -256,8 +260,8 @@ Comparaison avant/après des **9 cinématiques** (`800×368 → 1920×864`) en m
 
 ### Prérequis
 - Une copie légitime de **Warcraft III 1.31.1**.
-- **Python 3.9+** (testé avec `torch 2.8.0` MPS/CUDA).
-- Un GPU recommandé : Apple Silicon (16 Go unifiés conseillé) ou GPU NVIDIA CUDA.
+- **Python 3.9+** (`torch`, `spandrel`, `diffusers`).
+- Un GPU recommandé (Apple Silicon MPS ou NVIDIA CUDA ; `--low-vram` disponible pour petits GPU).
 - *CascView* (pour l'extraction initiale des `.blp` depuis le CASC).
 
 ### 1. Cloner le dépôt & préparer le jeu
@@ -294,9 +298,7 @@ Les poids Diffusion (`Lykon/dreamshaper-8` et `lllyasviel/control_v11f1e_sd15_ti
 ~/wc3_m1_venv/bin/python AI_Upscale_Tools/m1_batch_terrain_v3.py --phase all --deploy-on-finish
 ```
 
-**Exécution multi-machine (Mac MPS + PC CUDA en parallèle sur un partage réseau) :**
-- Worker principal : `python m1_batch_terrain_v3.py --phase diffusion --work-dir <NAS>/AI_Upscale_Tools/terrain_v3_work --deploy-each --deploy-on-finish`
-- Worker secondaire (ordre inverse + verrous atomiques) : `python m1_batch_terrain_v3.py --phase diffusion --work-dir <NAS>/AI_Upscale_Tools/terrain_v3_work --device cuda --reverse --deploy-each` *(ajouter `--low-vram` sur GPU 2–4 Go)*.
+*(Le script `m1_batch_terrain_v3.py` supporte aussi l'exécution parallèle sur plusieurs workers via un dossier partagé `--work-dir` et le flag `--reverse`.)*
 
 ### 4. Activer / désactiver le mode HD
 - **Windows** :
